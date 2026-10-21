@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:hospital/AppointmentScreen.dart';
+import 'package:hospital/DoctorListScreen.dart';
 import 'package:hospital/Login_screen.dart';
+import 'package:hospital/ReportsScreen.dart';
 import 'package:hospital/models/appointment.dart';
 import 'package:hospital/models/doctor.dart';
 import 'package:hospital/models/prediction.dart';
@@ -105,5 +108,80 @@ void main() {
     expect(Session.isExpired(tokenExpiringAt(now.add(const Duration(days: 7)))), isFalse);
     expect(Session.isExpired(tokenExpiringAt(now.subtract(const Duration(minutes: 1)))), isTrue);
     expect(Session.isExpired('not-a-token'), isTrue);
+  });
+
+  final sampleDoctor = Doctor.fromJson({
+    '_id': 'd1',
+    'user': {'name': 'Dr Alex Doe', 'email': 'alex@example.com'},
+    'specialization': 'Cardiologist',
+    'qualification': 'MBBS, MD, DM',
+    'experience': 12,
+    'hospital': 'City Care Hospital',
+    'fee': 500,
+    'availability': 'Mon-Fri, 10:00-14:00',
+  });
+
+  testWidgets('doctor profile shows the details from the backend', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: DoctorProfileScreen(doctor: sampleDoctor)));
+
+    expect(find.text('Dr Alex Doe'), findsOneWidget);
+    expect(find.text('Cardiologist'), findsOneWidget);
+    expect(find.text('MBBS, MD, DM'), findsOneWidget);
+    expect(find.text('City Care Hospital'), findsOneWidget);
+    expect(find.text('12 yrs'), findsOneWidget);
+    expect(find.text('Book Appointment'), findsOneWidget);
+  });
+
+  testWidgets('booking asks for a date and a time before sending', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: BookAppointmentScreen(doctor: sampleDoctor)));
+
+    expect(find.text('₹500'), findsOneWidget);
+    await tester.ensureVisible(find.text('Request Appointment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Request Appointment'));
+    await tester.pump();
+
+    expect(find.text('Please choose a date and a time.'), findsOneWidget);
+  });
+
+  testWidgets('appointment details show the status and the reason', (tester) async {
+    final appointment = Appointment.fromJson({
+      '_id': 'a1',
+      'doctor': {
+        '_id': 'd1',
+        'user': {'name': 'Dr Alex Doe'},
+        'specialization': 'Cardiologist',
+        'hospital': 'City Care Hospital',
+        'fee': 500,
+      },
+      'date': '2099-01-15T12:00:00.000Z',
+      'time': '10:30 AM',
+      'reason': 'Follow-up',
+      'status': 'Approved',
+    });
+    await tester.pumpWidget(
+      MaterialApp(home: AppointmentDetailScreen(appointment: appointment)),
+    );
+
+    expect(find.text('Status: Approved'), findsOneWidget);
+    expect(find.text('Follow-up'), findsOneWidget);
+    expect(find.text('10:30 AM'), findsOneWidget);
+  });
+
+  testWidgets('a stored risk check shows its risk level and probability', (tester) async {
+    final report = Prediction.fromJson({
+      '_id': 'p1',
+      'disease': 'Diabetes',
+      'result': 'High risk of diabetes',
+      'riskLevel': 'High',
+      'confidence': 77,
+      'createdAt': '2026-10-20T16:16:00.000Z',
+    });
+    await tester.pumpWidget(MaterialApp(home: ReportDetailScreen(report: report)));
+
+    expect(find.text('High risk'), findsOneWidget);
+    expect(find.text('Estimated probability: 77%'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Find a doctor'), 200);
+    expect(find.text('Find a doctor'), findsOneWidget);
   });
 }
