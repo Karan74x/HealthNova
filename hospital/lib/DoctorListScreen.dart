@@ -44,7 +44,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
 
   Future<void> _load() async {
     final next = HealthNovaApi.doctors();
-    setState(() => _doctors = next);
+    setState(() {
+      _doctors = next;
+    });
     try {
       await next;
     } catch (_) {
