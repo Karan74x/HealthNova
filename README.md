@@ -280,7 +280,7 @@ prefix. Every response is JSON; errors are `{ "message": "…" }`.
 | --- | --- |
 | `GET /doctors?search=` | Search matches doctor name, specialization and hospital |
 | `GET /doctors/:id` | One doctor's public profile |
-| `POST /appointments` | `doctor`, `date` (`YYYY-MM-DD`, not in the past), `time`, `reason`. Starts as Pending |
+| `POST /appointments` | `doctor`, `date` (`YYYY-MM-DD`, not in the past), `time`, `reason`. Starts as Pending. Refused outside the doctor's `availability` when that text can be read; otherwise any day and time is accepted |
 | `GET /appointments` | Own appointments with doctor details |
 | `DELETE /appointments/:id` | Cancel own request while still Pending |
 | `GET /prediction-models` | The six disease forms: fields, units, ranges, options, model accuracy |

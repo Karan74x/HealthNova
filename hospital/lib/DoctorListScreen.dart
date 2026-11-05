@@ -645,9 +645,9 @@ class BookAppointmentScreen extends StatefulWidget {
 }
 
 class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
-  /// Half-hour slots across a normal clinic day. The doctor confirms the
-  /// slot by approving the request.
-  static const List<String> _slots = [
+  /// Half-hour slots across a normal clinic day, offered when a doctor's hours
+  /// could not be read. The doctor confirms the slot by approving the request.
+  static const List<String> _defaultSlots = [
     '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
     '12:00 PM', '12:30 PM', '02:00 PM', '02:30 PM', '03:00 PM', '03:30 PM',
     '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM',
@@ -667,6 +667,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   String? selectedReason;
   bool _booking = false;
 
+  List<String> get _slots => widget.doctor.schedule?.slots ?? _defaultSlots;
+
   @override
   void dispose() {
     notesController.dispose();
@@ -676,11 +678,20 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final schedule = widget.doctor.schedule;
+
+    // The calendar must open on a day it lets the patient pick
+    var nextOpenDay = DateTime(now.year, now.month, now.day + 1);
+    while (schedule != null && !schedule.worksOn(nextOpenDay)) {
+      nextOpenDay = DateTime(nextOpenDay.year, nextOpenDay.month, nextOpenDay.day + 1);
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: selectedDate ?? today.add(const Duration(days: 1)),
+      initialDate: selectedDate ?? nextOpenDay,
       firstDate: today,
       lastDate: today.add(const Duration(days: 90)),
+      selectableDayPredicate: schedule?.worksOn,
       helpText: 'Choose appointment date',
     );
     if (!mounted) return;

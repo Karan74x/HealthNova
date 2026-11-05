@@ -288,7 +288,7 @@ function PracticeForm({ onSaved }) {
             value={form.availability}
             onChange={onChange}
           />
-          <span className="field-hint">Patients see this in the app when they book you.</span>
+          <span className="field-hint">Patients see this when they book you. Written like the example, it also limits booking to those days and times.</span>
         </div>
       </div>
       <SaveBar saving={saving} dirty={dirty} onReset={() => setForm(initial)} />

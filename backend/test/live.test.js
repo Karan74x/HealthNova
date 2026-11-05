@@ -23,6 +23,14 @@ const futureDay = (days) => {
   return day.toISOString().slice(0, 10);
 };
 
+// The next date on a given weekday (1 is Monday), at least two days ahead
+const nextWeekday = (weekday) => {
+  for (let days = 2; ; days += 1) {
+    const day = futureDay(days);
+    if ((new Date(`${day}T12:00:00Z`).getUTCDay() || 7) === weekday) return day;
+  }
+};
+
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -245,6 +253,23 @@ async function main() {
   check("gender and date of birth were removed", !cleared?.data?.gender && !cleared?.data?.dob, JSON.stringify(cleared?.data));
   await expectStatus("a past appointment date is refused", "POST", "/api/patient/appointments",
     { auth: patientAuth, body: { doctor: doctor._id, date: "2020-01-01", time: "10:00 AM" } }, 400);
+
+  console.log("\n--- doctor hours ---");
+  await expectStatus("doctor sets their hours", "PUT", "/api/doctor/profile",
+    { auth: token(otherDocUser._id, "doctor"), body: { availability: "Mon–Sat, 16:00–19:00" } }, 200);
+  const listed = await expectStatus("doctors list with their schedules", "GET", "/api/patient/doctors", { auth: patientAuth }, 200);
+  const listedSchedule = (id) => listed?.data?.find((d) => String(d._id) === String(id))?.schedule;
+  check("readable hours come back as a schedule", listedSchedule(otherDoctor._id)?.startMinutes === 960,
+    JSON.stringify(listedSchedule(otherDoctor._id)));
+  check("a doctor without hours has no schedule", listedSchedule(doctor._id) === null);
+  const oneDoctor = await expectStatus("one doctor's details", "GET", `/api/patient/doctors/${otherDoctor._id}`, { auth: patientAuth }, 200);
+  check("one doctor also carries the schedule", oneDoctor?.data?.schedule?.endMinutes === 1140);
+  const bookHours = (name, date, time, expected) => expectStatus(name, "POST", "/api/patient/appointments",
+    { auth: patientAuth, body: { doctor: otherDoctor._id, date, time } }, expected);
+  await bookHours("a slot within the hours is booked", nextWeekday(1), "04:30 PM", 201);
+  const tooEarly = await bookHours("a time before opening is refused", nextWeekday(1), "09:00 AM", 400);
+  check("the refusal gives the doctor's hours", tooEarly?.message?.includes("Mon–Sat, 16:00–19:00"), tooEarly?.message);
+  await bookHours("a day off is refused", nextWeekday(7), "04:30 PM", 400);
 
   console.log("\n--- prediction (needs ml_service running) ---");
   await expectStatus("prediction rejects an unknown disease", "POST", "/api/patient/predictions",

@@ -144,6 +144,68 @@ void main() {
     expect(find.text('Please choose a date and a time.'), findsOneWidget);
   });
 
+  Doctor doctorWithSchedule(List<int> weekdays) => Doctor.fromJson({
+        '_id': 'd2',
+        'user': {'name': 'Dr John Doe'},
+        'availability': 'Mon-Sat, 16:00-19:00',
+        'schedule': {'weekdays': weekdays, 'startMinutes': 960, 'endMinutes': 1140},
+      });
+
+  test('slots follow the doctor\'s hours and end at closing time', () {
+    expect(doctorWithSchedule([1]).schedule!.slots, [
+      '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM',
+    ]);
+    final morning = DoctorSchedule.fromJson({
+      'weekdays': [1],
+      'startMinutes': 690,
+      'endMinutes': 780,
+    });
+    expect(morning!.slots, ['11:30 AM', '12:00 PM', '12:30 PM']);
+  });
+
+  test('a schedule that makes no sense is ignored', () {
+    expect(DoctorSchedule.fromJson(null), isNull);
+    expect(DoctorSchedule.fromJson('Mon-Fri'), isNull);
+    expect(DoctorSchedule.fromJson({'weekdays': <int>[], 'startMinutes': 600, 'endMinutes': 840}), isNull);
+    expect(DoctorSchedule.fromJson({'weekdays': [9], 'startMinutes': 600, 'endMinutes': 840}), isNull);
+    expect(DoctorSchedule.fromJson({'weekdays': [1], 'startMinutes': 840, 'endMinutes': 600}), isNull);
+  });
+
+  testWidgets('booking offers only the times within the doctor\'s hours', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: BookAppointmentScreen(doctor: doctorWithSchedule([1, 2, 3]))),
+    );
+
+    expect(find.text('04:00 PM'), findsOneWidget);
+    expect(find.text('06:30 PM'), findsOneWidget);
+    expect(find.text('09:00 AM'), findsNothing);
+    expect(find.text('07:00 PM'), findsNothing);
+  });
+
+  testWidgets('a doctor whose hours could not be read keeps the usual times', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: BookAppointmentScreen(doctor: sampleDoctor)));
+
+    expect(find.text('09:00 AM'), findsOneWidget);
+    expect(find.text('05:30 PM'), findsOneWidget);
+  });
+
+  testWidgets('the calendar opens on a working day and blocks days off', (tester) async {
+    // Only today's weekday, so the next working day is a whole week away
+    final now = DateTime.now();
+    final doctor = doctorWithSchedule([now.weekday]);
+    await tester.pumpWidget(MaterialApp(home: BookAppointmentScreen(doctor: doctor)));
+
+    await tester.ensureVisible(find.text('Select a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select a date'));
+    await tester.pumpAndSettle();
+
+    final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    expect(picker.initialDate, DateTime(now.year, now.month, now.day + 7));
+    expect(picker.selectableDayPredicate!(DateTime(now.year, now.month, now.day + 1)), isFalse);
+    expect(picker.selectableDayPredicate!(DateTime(now.year, now.month, now.day + 14)), isTrue);
+  });
+
   testWidgets('appointment details show the status and the reason', (tester) async {
     final appointment = Appointment.fromJson({
       '_id': 'a1',

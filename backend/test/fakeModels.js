@@ -77,6 +77,9 @@ class Query {
     this.max = count;
     return this;
   }
+  lean() {
+    return this;
+  }
   then(resolve, reject) {
     return Promise.resolve()
       .then(() => this.run(this.populates))
