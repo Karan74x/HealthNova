@@ -49,7 +49,7 @@ def load_models():
         reason = "missing" if missing else (
             f"saved with scikit-learn {metrics.get('sklearnVersion')}, "
             f"installed is {sklearn.__version__}")
-        print(f"models {reason}; training now (about a minute) ...", flush=True)
+        print(f"models {reason}; training now (a few minutes) ...", flush=True)
         metrics = train_all(verbose=True)
 
     try:

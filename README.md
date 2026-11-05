@@ -317,17 +317,18 @@ prefix. Every response is JSON; errors are `{ "message": "…" }`.
 
 ## Disease-Risk Prediction
 
-Each model was chosen by 5-fold cross-validation among logistic regression, random forest and gradient
-boosting, then scored once on a 20% test set it never saw during training:
+Each model was chosen by 5-fold cross-validation among the classifiers in the MCA Machine Learning
+syllabus (logistic regression, naive Bayes, decision tree, SVM, random forest, bagging, boosting and KNN),
+then scored once on a 20% test set it never saw during training:
 
 | Disease | Dataset | Model | Test accuracy | Test ROC-AUC |
 | --- | --- | --- | --- | --- |
 | Diabetes | Pima Indians Diabetes (768) | Logistic regression | 73.4% | 0.811 |
-| Heart disease | Cleveland Heart Disease (303) | Logistic regression | 86.9% | 0.958 |
-| Liver disease | Indian Liver Patient (583) | Random forest | 72.6% | 0.792 |
+| Heart disease | Cleveland Heart Disease (303) | Logistic regression | 86.9% | 0.959 |
+| Liver disease | Indian Liver Patient (583) | SVM | 74.4% | 0.837 |
 | Kidney disease | Chronic Kidney Disease (400) | Logistic regression | 98.8% | 0.978 |
-| Stroke | Stroke Prediction (5,109) | Logistic regression | 73.4% | 0.840 |
-| Hypertension | Framingham Heart Study (4,240) | Logistic regression | 65.2% | 0.742 |
+| Stroke | Stroke Prediction (5,109) | Logistic regression | 73.3% | 0.838 |
+| Hypertension | Framingham Heart Study (4,240) | Logistic regression | 65.2% | 0.740 |
 
 Results are shown as **Low** (under 35% probability), **Moderate** (35–65%) or **High** (65% and
 above). `ml_service/README.md` explains the method, sensitivity and specificity, and the limits of each
