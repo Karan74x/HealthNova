@@ -198,3 +198,28 @@ class EmptyView extends StatelessWidget {
     );
   }
 }
+
+/// A risk check's score, worded so it is not mistaken for a real-world chance.
+/// The models weight both outcomes equally in training, so a rare disease can
+/// score high for someone whose actual chance of having it is small.
+class RiskScoreCaption extends StatelessWidget {
+  const RiskScoreCaption({super.key, required this.score});
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text('Risk score: $score out of 100'),
+        const SizedBox(height: 4),
+        Text(
+          'This compares your answers with people in a research study. '
+          'It is not your chance of having the disease.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+        ),
+      ],
+    );
+  }
+}

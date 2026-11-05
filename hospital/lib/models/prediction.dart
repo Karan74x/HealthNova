@@ -131,7 +131,8 @@ class Prediction {
   final String result;
   final String riskLevel;
 
-  /// The model's probability for the disease, as a whole percentage.
+  /// The risk score from 0 to 100. It is relative, not a real-world chance:
+  /// the models weight both outcomes equally in training.
   final int? confidence;
   final DateTime? createdAt;
 

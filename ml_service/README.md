@@ -94,7 +94,9 @@ The model's probability for the at-risk class is reported as:
 
 Because the models weight the outcomes equally in training, this probability is
 a relative risk score rather than a calibrated population probability. It is
-stored as `confidence` (0–100) in the backend's Prediction collection.
+stored as `confidence` (0–100) in the backend's Prediction collection, and the
+apps show it as a risk score out of 100 so that nobody reads it as their chance
+of having the disease.
 
 ## API
 

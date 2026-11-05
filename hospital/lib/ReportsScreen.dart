@@ -396,7 +396,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _buildReportCard(Prediction report) {
     final color = riskColor(report.riskLevel);
-    final probability = report.confidence;
+    final score = report.confidence;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -457,7 +457,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       report.result,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                     ),
-                    if (probability != null) ...[
+                    if (score != null) ...[
                       const SizedBox(height: 10),
                       Row(
                         children: [
@@ -465,7 +465,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: LinearProgressIndicator(
-                                value: probability / 100,
+                                value: score / 100,
                                 minHeight: 8,
                                 color: color,
                                 backgroundColor: Colors.grey[200],
@@ -474,7 +474,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            '$probability%',
+                            '$score/100',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: color,
@@ -531,7 +531,7 @@ class ReportDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = riskColor(report.riskLevel);
-    final probability = report.confidence;
+    final score = report.confidence;
 
     return Scaffold(
       appBar: AppBar(
@@ -571,19 +571,19 @@ class ReportDetailScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (probability != null) ...[
+                if (score != null) ...[
                   const SizedBox(height: 14),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
-                      value: probability / 100,
+                      value: score / 100,
                       minHeight: 10,
                       color: color,
                       backgroundColor: Colors.grey[200],
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text('Estimated probability: $probability%'),
+                  RiskScoreCaption(score: score),
                 ],
               ],
             ),

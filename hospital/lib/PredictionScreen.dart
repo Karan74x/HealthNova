@@ -243,7 +243,7 @@ class _PredictionScreenState extends State<PredictionScreen> {
   Widget _result(PredictionOutcome outcome) {
     final prediction = outcome.prediction;
     final color = riskColor(prediction.riskLevel);
-    final probability = prediction.confidence;
+    final score = prediction.confidence;
 
     final String advice;
     switch (prediction.riskLevel) {
@@ -290,19 +290,19 @@ class _PredictionScreenState extends State<PredictionScreen> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16),
                 ),
-                if (probability != null) ...[
+                if (score != null) ...[
                   const SizedBox(height: 16),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      value: probability / 100,
+                      value: score / 100,
                       minHeight: 12,
                       color: color,
                       backgroundColor: Colors.grey[200],
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text('Estimated probability: $probability%'),
+                  RiskScoreCaption(score: score),
                 ],
                 const SizedBox(height: 16),
                 Text(advice, textAlign: TextAlign.center),

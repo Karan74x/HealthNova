@@ -230,7 +230,7 @@ void main() {
     expect(find.text('10:30 AM'), findsOneWidget);
   });
 
-  testWidgets('a stored risk check shows its risk level and probability', (tester) async {
+  testWidgets('a stored risk check shows its risk level and score', (tester) async {
     final report = Prediction.fromJson({
       '_id': 'p1',
       'disease': 'Diabetes',
@@ -242,7 +242,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: ReportDetailScreen(report: report)));
 
     expect(find.text('High risk'), findsOneWidget);
-    expect(find.text('Estimated probability: 77%'), findsOneWidget);
+    expect(find.text('Risk score: 77 out of 100'), findsOneWidget);
+    expect(find.textContaining('It is not your chance'), findsOneWidget);
+    expect(find.textContaining('probability'), findsNothing);
     await tester.scrollUntilVisible(find.text('Find a doctor'), 200);
     expect(find.text('Find a doctor'), findsOneWidget);
   });

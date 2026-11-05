@@ -330,8 +330,8 @@ then scored once on a 20% test set it never saw during training:
 | Stroke | Stroke Prediction (5,109) | Logistic regression | 73.3% | 0.838 |
 | Hypertension | Framingham Heart Study (4,240) | Logistic regression | 65.2% | 0.740 |
 
-Results are shown as **Low** (under 35% probability), **Moderate** (35–65%) or **High** (65% and
-above). `ml_service/README.md` explains the method, sensitivity and specificity, and the limits of each
+Results are shown as **Low** (risk score under 35), **Moderate** (35–65) or **High** (65 and above). The
+score is out of 100 and is relative, not a real-world chance. `ml_service/README.md` explains the method, sensitivity and specificity, and the limits of each
 dataset; `ml_service/data/SOURCES.md` lists where each dataset comes from.
 
 ---

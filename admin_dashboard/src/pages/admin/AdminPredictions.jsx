@@ -33,8 +33,8 @@ function PredictionDetails({ prediction, onClose }) {
           <dd>{personName(prediction.patient)}</dd>
         </div>
         <div className="profile-row">
-          <dt>Probability</dt>
-          <dd>{prediction.confidence !== undefined ? `${prediction.confidence}%` : "—"}</dd>
+          <dt>Risk score</dt>
+          <dd>{prediction.confidence !== undefined ? `${prediction.confidence}/100` : "—"}</dd>
         </div>
         <div className="profile-row">
           <dt>Run at</dt>
@@ -107,8 +107,8 @@ export default function AdminPredictions() {
     },
     {
       key: "confidence",
-      label: "Probability",
-      render: (prediction) => (prediction.confidence !== undefined ? `${prediction.confidence}%` : "—"),
+      label: "Risk score",
+      render: (prediction) => (prediction.confidence !== undefined ? `${prediction.confidence}/100` : "—"),
     },
     { key: "createdAt", label: "Date", render: (prediction) => formatDateTime(prediction.createdAt) },
     {

@@ -99,7 +99,7 @@ function PatientDetails({ patientId, onClose }) {
                       {prediction.riskLevel || "—"} risk
                     </Badge>
                     {prediction.confidence !== undefined && (
-                      <span className="table-muted">{prediction.confidence}%</span>
+                      <span className="table-muted">{prediction.confidence}/100</span>
                     )}
                   </div>
                 </li>
