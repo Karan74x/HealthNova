@@ -101,10 +101,14 @@ class ApiClient {
       throw const ApiException(
         'The server took too long to respond. Please try again.',
       );
-    } catch (_) {
+    } on http.ClientException {
+      // Only network failures land here. Anything else is a bug in the app and
+      // must not be reported to the patient as a connection problem.
       throw ApiException(
         'Cannot reach the HealthNova server at ${ApiConfig.baseUrl}. '
-        'Check that the backend is running and the address is correct.',
+        'Check that the backend is running and the address is correct. '
+        'On a physical phone, build the app with '
+        '--dart-define=API_URL=http://<your-computer-ip>:5000.',
       );
     }
   }

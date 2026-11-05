@@ -27,6 +27,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final next = HealthNovaApi.myAppointments();
     setState(() {
       _appointments = next;

@@ -61,6 +61,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final next = _fetch();
     setState(() {
       _data = next;

@@ -82,6 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastDate: now,
       helpText: 'Date of birth',
     );
+    if (!mounted) return;
     if (picked != null) setState(() => _dob = picked);
   }
 

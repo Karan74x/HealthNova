@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final next = _fetch();
     setState(() {
       _data = next;

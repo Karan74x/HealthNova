@@ -43,6 +43,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final next = HealthNovaApi.doctors();
     setState(() {
       _doctors = next;
@@ -682,6 +683,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       lastDate: today.add(const Duration(days: 90)),
       helpText: 'Choose appointment date',
     );
+    if (!mounted) return;
     if (picked != null) {
       setState(() {
         selectedDate = picked;
