@@ -17,7 +17,7 @@ body {
   margin: 0;
   font-family: var(--font-family);
   font-size: var(--font-size-base);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text-primary);
   background-color: var(--background-color);
   -webkit-font-smoothing: antialiased;
@@ -33,21 +33,31 @@ p {
 
 h1 {
   font-size: var(--font-size-2xl);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 h2 {
   font-size: var(--font-size-xl);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 h3 {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 a {
-  color: var(--primary-dark);
+  color: var(--primary-color);
+}
+
+/* Signature: times and counts are set in tabular figures, like entries on a
+   ward board, so columns of times and numbers line up digit for digit. */
+.num,
+.time {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Focus ---------- */
@@ -74,8 +84,8 @@ a {
 }
 
 .card-title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .card-subtitle {
@@ -89,20 +99,25 @@ a {
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  min-height: 44px;
-  padding: 0 var(--space-lg);
+  min-height: 40px;
+  padding: 0 var(--space-md);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   font-family: inherit;
-  font-size: var(--font-size-base);
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
   transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition);
+    color var(--transition), transform var(--transition);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -126,8 +141,8 @@ a {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--primary-surface);
-  border-color: var(--primary-light);
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
@@ -136,7 +151,7 @@ a {
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #c62828;
+  background: #962d23;
 }
 
 /* ---------- Form ---------- */
@@ -148,19 +163,19 @@ a {
 }
 
 .field-label {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: var(--font-size-13);
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .field-input {
   width: 100%;
-  min-height: 46px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border-color);
+  min-height: 40px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   font-family: inherit;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   color: var(--text-primary);
   background: var(--surface-color);
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -173,7 +188,7 @@ a {
 .field-input:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.16);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .field-input[aria-invalid="true"] {
@@ -182,19 +197,25 @@ a {
 
 .field-error {
   font-size: var(--font-size-xs);
-  color: var(--danger-color);
+  color: var(--danger-ink);
 }
 
-/* ---------- Badge ---------- */
+/* ---------- Badge ----------
+ * Small square-cornered tags, the way a status is written on a chart. The
+ * text label is always present, the colour only reinforces it.
+ */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-tag);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .badge-success {
@@ -204,22 +225,58 @@ a {
 
 .badge-warning {
   background: var(--warning-surface);
-  color: #8a5300;
+  color: var(--warning-color);
 }
 
 .badge-danger {
   background: var(--danger-surface);
-  color: var(--danger-color);
+  color: var(--danger-ink);
 }
 
 .badge-info {
   background: var(--info-surface);
-  color: var(--primary-dark);
+  color: var(--primary-color);
 }
 
 .badge-neutral {
-  background: #eceff1;
+  background: var(--surface-muted);
   color: var(--text-secondary);
+}
+
+/* ---------- Risk level ----------
+ * Low, Moderate and High read apart three ways: the word, the colour, and
+ * the number of filled bars (one, two, three), so the level survives
+ * colour-blindness and greyscale printing.
+ */
+.risk-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.risk-meter i {
+  display: block;
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.risk-meter i:nth-child(1) {
+  height: 4px;
+}
+
+.risk-meter i:nth-child(2) {
+  height: 7px;
+}
+
+.risk-meter i:nth-child(3) {
+  height: 10px;
+}
+
+.risk-meter i.is-on {
+  opacity: 1;
 }
 
 /* ---------- States ---------- */
@@ -236,7 +293,7 @@ a {
 
 .state-title {
   font-size: var(--font-size-base);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -254,12 +311,12 @@ a {
 }
 
 .spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--primary-surface);
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-color);
   border-top-color: var(--primary-color);
   border-radius: 50%;
-  animation: spin 700ms linear infinite;
+  animation: spin 800ms linear infinite;
 }
 
 @keyframes spin {
@@ -279,19 +336,19 @@ a {
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-  padding: var(--space-md);
+  padding: var(--space-12) var(--space-md);
   border-radius: var(--radius-control);
   font-size: var(--font-size-sm);
 }
 
 .alert-danger {
   background: var(--danger-surface);
-  color: #a62622;
+  color: var(--danger-ink);
 }
 
 .alert-info {
   background: var(--info-surface);
-  color: #10466f;
+  color: var(--primary-dark);
 }
 
 /* ---------- Utilities ---------- */
@@ -319,22 +376,36 @@ a {
 
 /* ---------- Small and outline buttons ---------- */
 .btn-sm {
-  min-height: 34px;
-  padding: 0 var(--space-md);
+  min-height: 32px;
+  padding: 0 var(--space-12);
   gap: 6px;
-  font-size: var(--font-size-sm);
-  border-radius: 10px;
+  font-size: var(--font-size-13);
+  border-radius: var(--radius-control);
+}
+
+/* Row actions inside a table: the accent stays soft, so a table full of
+   requests does not turn into a column of loud blue buttons. */
+.table-actions .btn-primary {
+  background: var(--primary-surface);
+  border-color: var(--primary-pale);
+  color: var(--primary-dark);
+}
+
+.table-actions .btn-primary:hover:not(:disabled) {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--text-on-primary);
 }
 
 .btn-danger-outline {
   background: var(--surface-color);
-  border-color: #f5c2c0;
-  color: #c62828;
+  border-color: var(--border-color);
+  color: var(--danger-ink);
 }
 
 .btn-danger-outline:hover:not(:disabled) {
   background: var(--danger-surface);
-  border-color: var(--danger-color);
+  border-color: var(--danger-border);
 }
 
 select.field-input {
@@ -358,7 +429,7 @@ select.field-input {
 }
 
 .profile-row dt {
-  flex: 0 0 150px;
+  flex: 0 0 152px;
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
@@ -374,9 +445,16 @@ select.field-input {
 .profile-mono {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: var(--font-size-xs) !important;
+  font-weight: 400 !important;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 600px) {
+  /* 16px keeps phone browsers from zooming into a field on focus */
+  .field-input {
+    font-size: 16px;
+  }
+
   .profile-row {
     flex-direction: column;
     gap: 2px;
@@ -394,7 +472,9 @@ select.field-input {
 
 .detail-heading {
   margin: var(--space-lg) 0 var(--space-sm);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .detail-footnote {
@@ -406,9 +486,9 @@ select.field-input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-sm);
+  gap: var(--space-sm) var(--space-12);
   margin-bottom: var(--space-md);
-  padding: var(--space-md);
+  padding: var(--space-12) var(--space-md);
   border-radius: var(--radius-control);
   background: var(--surface-muted);
   border: 1px solid var(--border-color);
@@ -440,4 +520,13 @@ select.field-input {
   align-items: center;
   gap: var(--space-sm);
   flex-shrink: 0;
+}
+
+/* ---------- Icons: one set, one stroke ---------- */
+.lucide {
+  stroke-width: 1.5;
+}
+
+.btn-sm .lucide {
+  stroke-width: 1.75;
 }

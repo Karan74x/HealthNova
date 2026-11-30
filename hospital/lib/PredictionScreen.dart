@@ -117,7 +117,7 @@ class _PredictionScreenState extends State<PredictionScreen> {
 
   Widget _numberField(FeatureField field) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: _numbers[field.name],
         keyboardType: TextInputType.numberWithOptions(decimal: !field.wholeNumber),
@@ -127,9 +127,6 @@ class _PredictionScreenState extends State<PredictionScreen> {
           labelText: _label(field),
           helperText: _helper(field),
           helperMaxLines: 2,
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
         ),
       ),
     );
@@ -144,7 +141,7 @@ class _PredictionScreenState extends State<PredictionScreen> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 16),
       child: FormField<String>(
         initialValue: _choices[field.name],
         validator: (value) =>
@@ -156,9 +153,6 @@ class _PredictionScreenState extends State<PredictionScreen> {
             helperText: _helper(field),
             helperMaxLines: 2,
             errorText: state.errorText,
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
@@ -193,18 +187,15 @@ class _PredictionScreenState extends State<PredictionScreen> {
           for (final field in mandatory) fieldFor(field),
           if (optional.isNotEmpty) ...[
             const Padding(
-              padding: EdgeInsets.fromLTRB(4, 8, 4, 4),
-              child: Text(
-                'Optional details',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-              ),
+              padding: EdgeInsets.only(top: 16, bottom: 4),
+              child: Text('Optional details', style: AppText.section),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 16),
               child: Text(
                 'Fill in what you know from recent test reports. Anything left '
                 'blank is estimated from typical values.',
-                style: TextStyle(color: Colors.grey[800]),
+                style: AppText.secondary,
               ),
             ),
             for (final field in optional) fieldFor(field),
@@ -213,14 +204,6 @@ class _PredictionScreenState extends State<PredictionScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               onPressed: _running ? null : _run,
               icon: _running
                   ? const SizedBox(
@@ -231,7 +214,7 @@ class _PredictionScreenState extends State<PredictionScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.analytics),
+                  : const Icon(Icons.analytics_outlined, size: 18),
               label: Text(_running ? 'Checking…' : 'Check my risk'),
             ),
           ),
@@ -242,7 +225,6 @@ class _PredictionScreenState extends State<PredictionScreen> {
 
   Widget _result(PredictionOutcome outcome) {
     final prediction = outcome.prediction;
-    final color = riskColor(prediction.riskLevel);
     final score = prediction.confidence;
 
     final String advice;
@@ -263,96 +245,34 @@ class _PredictionScreenState extends State<PredictionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          elevation: 7,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Icon(
-                  prediction.riskLevel == 'Low' ? Icons.verified : Icons.warning_amber,
-                  color: color,
-                  size: 56,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${prediction.riskLevel} risk',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  prediction.result,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                if (score != null) ...[
-                  const SizedBox(height: 16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: score / 100,
-                      minHeight: 12,
-                      color: color,
-                      backgroundColor: Colors.grey[200],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  RiskScoreCaption(score: score),
-                ],
-                const SizedBox(height: 16),
-                Text(advice, textAlign: TextAlign.center),
-              ],
-            ),
-          ),
+        RiskResultPanel(
+          eyebrow: widget.model.name,
+          riskLevel: prediction.riskLevel,
+          score: score,
+          detail: prediction.result,
+          advice: advice,
         ),
-        const SizedBox(height: 8),
-        Card(
-          color: Colors.amber[50],
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, color: Colors.amber[900]),
-                const SizedBox(width: 10),
-                Expanded(child: Text(outcome.disclaimer)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (prediction.riskLevel != 'Low')
+        const SizedBox(height: 16),
+        NoteBox(text: outcome.disclaimer),
+        const SizedBox(height: 24),
+        if (prediction.riskLevel != 'Low') ...[
           ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const DoctorListScreen()),
               );
             },
-            icon: const Icon(Icons.medical_services),
+            icon: const Icon(Icons.medical_services_outlined, size: 18),
             label: const Text('Find a doctor'),
           ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
           onPressed: _checkAgain,
           child: const Text('Check again with different values'),
         ),
+        const SizedBox(height: 8),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Done'),
@@ -368,41 +288,28 @@ class _PredictionScreenState extends State<PredictionScreen> {
     final accuracy = model.accuracy;
 
     return Scaffold(
-      backgroundColor: Colors.blue[100],
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.chevron_left_sharp, size: 30, color: Colors.white),
+          icon: const Icon(Icons.arrow_back),
         ),
         title: Text(model.name),
-        centerTitle: true,
-        backgroundColor: Colors.blue,
-        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 22),
+        titleSpacing: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           if (outcome == null) ...[
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(model.description),
-                    if (accuracy != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'Model accuracy on unseen test data: ${(accuracy * 100).round()}%',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                      ),
-                    ],
-                  ],
-                ),
+            Text(model.description, style: AppText.body),
+            if (accuracy != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Model accuracy on unseen test data: ${(accuracy * 100).round()}%',
+                style: AppText.meta,
               ),
-            ),
-            const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 24),
             _form(),
           ] else
             _result(outcome),

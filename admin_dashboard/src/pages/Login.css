@@ -4,14 +4,12 @@
   justify-content: center;
   min-height: 100vh;
   padding: var(--space-lg);
-  /* Echoes the Flutter login screen's blue field without putting white text
-     on a mid-blue background, which fails contrast. */
-  background: linear-gradient(160deg, var(--primary-surface), #ffffff 65%);
+  background: var(--background-color);
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   padding: var(--space-xl);
   background: var(--surface-color);
   border: 1px solid var(--border-color);
@@ -23,8 +21,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--border-color);
   text-align: center;
 }
 
@@ -32,13 +32,12 @@
    itself and its alt text supplies the accessible name. */
 .login-logo {
   display: block;
-  width: 260px;
+  width: 220px;
   max-width: 100%;
   height: auto;
 }
 
 .login-title {
-  margin-bottom: var(--space-xs);
   line-height: 0;
 }
 
@@ -51,35 +50,51 @@
   margin-bottom: var(--space-md);
 }
 
+.login-card .btn-block {
+  min-height: 44px;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-base);
+}
+
 .login-password {
   position: relative;
 }
 
 .login-password .field-input {
-  padding-right: 46px;
+  padding-right: 44px;
 }
 
 .login-password-toggle {
   position: absolute;
   top: 50%;
-  right: var(--space-sm);
+  right: var(--space-xs);
   transform: translateY(-50%);
   display: inline-flex;
-  padding: var(--space-xs);
+  padding: var(--space-sm);
   border: none;
+  border-radius: var(--radius-tag);
   background: none;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
+}
+
+.login-password-toggle:hover {
+  color: var(--text-primary);
 }
 
 .login-footnote {
   margin-top: var(--space-lg);
   font-size: var(--font-size-xs);
-  color: var(--text-secondary);
+  line-height: 1.6;
+  color: var(--text-muted);
   text-align: center;
 }
 
 @media (max-width: 480px) {
+  .login-page {
+    padding: var(--space-md);
+  }
+
   .login-card {
     padding: var(--space-lg);
   }

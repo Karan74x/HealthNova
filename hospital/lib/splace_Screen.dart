@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hospital/bottombar.dart';
 import 'package:hospital/services/session.dart';
 import 'package:hospital/singup_Screen.dart';
+import 'package:hospital/widgets/common.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -34,12 +35,18 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.local_hospital, size: 100, color: Colors.blue),
-            SizedBox(height: 20),
+            BrandMark(size: 56),
+            SizedBox(height: 16),
             Text(
-              "Health Nova",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              'HealthNova',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w500,
+                color: AppColors.ink,
+              ),
             ),
+            SizedBox(height: 4),
+            Text('Patient app', style: AppText.secondary),
           ],
         ),
       ),

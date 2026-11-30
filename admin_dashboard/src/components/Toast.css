@@ -15,22 +15,22 @@
   gap: var(--space-sm);
   min-width: 240px;
   max-width: 360px;
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-12) var(--space-md);
   border-radius: var(--radius-control);
   background: var(--text-primary);
   color: var(--text-on-primary);
   font-size: var(--font-size-sm);
   font-weight: 500;
   box-shadow: var(--shadow-overlay);
-  animation: toast-in 180ms ease-out;
+  animation: toast-in 220ms var(--ease);
 }
 
 .toast-success svg {
-  color: #81c784;
+  color: #9cc9ad;
 }
 
 .toast-danger svg {
-  color: #ef9a9a;
+  color: #f0a89c;
 }
 
 @keyframes toast-in {

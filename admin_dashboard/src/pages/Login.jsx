@@ -80,7 +80,7 @@ export default function Login() {
               height="69"
             />
           </h1>
-          <p className="login-subtitle">Admin &amp; Doctor Dashboard</p>
+          <p className="login-subtitle">Admin and doctor dashboard</p>
         </div>
 
         {sessionExpired && (

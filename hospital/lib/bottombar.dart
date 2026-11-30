@@ -4,6 +4,7 @@ import 'package:hospital/DoctorListScreen.dart';
 import 'package:hospital/Home_screen.dart';
 import 'package:hospital/ProfileScreen.dart';
 import 'package:hospital/ReportsScreen.dart';
+import 'package:hospital/widgets/common.dart';
 
 class bottom_screen extends StatefulWidget {
   bottom_screen({super.key});
@@ -35,46 +36,45 @@ class _bottom_screenState extends State<bottom_screen> {
 
     return Scaffold(
       body: screen[currentI],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentI,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.blue[200],
-        selectedIconTheme: const IconThemeData(color: Colors.blue),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.black,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.hairline)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: currentI,
+          onTap: indexChange,
+          iconSize: 24,
 
-        onTap: indexChange,
-        iconSize: 25,
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              label: 'Home',
 
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
+              activeIcon: Icon(Icons.home_filled),
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.group_outlined),
+              activeIcon: Icon(Icons.group),
+              label: 'Doctors',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calendar_month_outlined),
+              activeIcon: Icon(Icons.calendar_month),
+              label: 'Bookings',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.monitor_heart_outlined),
+              label: 'Reports',
 
-            activeIcon: Icon(Icons.home_filled),
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.group_outlined),
-            activeIcon: Icon(Icons.group),
-            label: 'Doctors',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month),
-            label: 'Bookings',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.monitor_heart_outlined),
-            label: 'Report',
-
-            activeIcon: Icon(Icons.monitor_heart),
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+              activeIcon: Icon(Icons.monitor_heart),
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }

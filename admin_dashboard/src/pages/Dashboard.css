@@ -7,13 +7,7 @@
 
 .dashboard-status-icon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
   flex-shrink: 0;
-  border-radius: var(--radius-control);
-  background: var(--success-surface);
   color: var(--success-color);
 }
 
@@ -28,9 +22,9 @@
 
 .dashboard-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-md);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-xl);
 }
 
 .dashboard-note {
@@ -47,6 +41,12 @@
   .dashboard-status .badge {
     margin-left: 0;
   }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-12);
+    margin-bottom: var(--space-lg);
+  }
 }
 
 .dashboard-section {
@@ -55,27 +55,55 @@
 
 .dashboard-section-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-md);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-12);
+}
+
+.dashboard-section-head h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+/* The count next to a section title, like a tally on the ward board */
+.dashboard-count {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-section-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: var(--font-size-13);
+  font-weight: 500;
+  color: var(--primary-color);
   text-decoration: none;
 }
 
 .dashboard-section-link:hover {
+  color: var(--primary-dark);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dashboard-more {
   margin-top: var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
+  font-size: var(--font-size-13);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Today's schedule: the time leads each row, set like a ward-board entry */
+.schedule-time {
+  display: inline-block;
+  min-width: 72px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }

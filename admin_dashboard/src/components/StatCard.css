@@ -1,50 +1,36 @@
 .stat-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-md);
-  padding: var(--space-lg);
+  display: block;
+  padding: var(--space-md) var(--space-20) var(--space-20);
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-card);
 }
 
-.stat-card-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: var(--radius-control);
-  background: var(--primary-surface);
-  color: var(--primary-dark);
-}
-
 .stat-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
 .stat-card-label {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-13);
   color: var(--text-secondary);
 }
 
+/* A count on the ward board: large, tabular, quiet weight */
 .stat-card-value {
   font-size: var(--font-size-2xl);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
 .stat-card-note {
   font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
-
-.stat-card-pending .stat-card-icon {
-  background: #eceff1;
-  color: var(--text-disabled);
+  color: var(--text-muted);
 }
 
 .stat-card-pending .stat-card-value {
@@ -54,17 +40,13 @@
 .stat-link {
   text-decoration: none;
   color: inherit;
-  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  transition: border-color var(--transition), background-color var(--transition);
 }
 
 .stat-link:hover {
-  border-color: var(--primary-light);
-  box-shadow: var(--shadow-raised);
-  transform: translateY(-1px);
+  border-color: var(--border-strong);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stat-link:hover {
-    transform: none;
-  }
+.stat-link:hover .stat-card-label {
+  color: var(--primary-color);
 }

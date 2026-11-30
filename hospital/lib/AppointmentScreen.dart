@@ -59,7 +59,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel Appointment'),
+        title: const Text('Cancel this request?'),
         content: Text(
           'Cancel your request with ${appointment.doctor?.displayName ?? 'the doctor'} on '
           '${formatDate(appointment.date)} at ${appointment.time}?',
@@ -67,11 +67,12 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('No, Keep it'),
+            child: const Text('Keep it'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Yes, Cancel', style: TextStyle(color: Colors.red)),
+            style: TextButton.styleFrom(foregroundColor: AppColors.negative),
+            child: const Text('Cancel request'),
           ),
         ],
       ),
@@ -82,7 +83,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
     try {
       await HealthNovaApi.cancelAppointment(appointment.id);
       if (!mounted) return;
-      showMessage(context, 'Appointment request cancelled.');
+      showMessage(context, 'Request cancelled');
       await _load();
     } catch (error) {
       if (!mounted) return;
@@ -105,13 +106,10 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[50],
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.blue[400],
-        title: const Text('My Appointments', style: TextStyle(color: Colors.white)),
-        centerTitle: true,
-        elevation: 0,
+        title: const Text('My appointments'),
+        shape: const Border(),
       ),
       body: FutureBuilder<List<Appointment>>(
         future: _appointments,
@@ -121,8 +119,12 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
             children: [
               // Tab navigation
               Container(
-                color: Colors.blue[400],
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(bottom: BorderSide(color: AppColors.hairline)),
+                ),
                 child: Row(
                   children: [
                     for (final tab in _tabs)
@@ -151,7 +153,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
       child: appointments.isEmpty
           ? ListView(children: [_buildEmptyState()])
           : ListView.builder(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               itemCount: appointments.length,
               itemBuilder: (context, index) =>
                   _buildAppointmentCard(appointments[index]),
@@ -162,21 +164,36 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   Widget _buildTabButton(String tab, int count) {
     final isSelected = selectedTab == tab;
     return Expanded(
-      child: GestureDetector(
+      child: InkWell(
         onTap: () => setState(() => selectedTab = tab),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            border: Border(
+              bottom: BorderSide(
+                color: isSelected ? AppColors.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
           ),
           child: Center(
-            child: Text(
-              count > 0 ? '$tab ($count)' : tab,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: tab),
+                  if (count > 0)
+                    TextSpan(
+                      text: '  $count',
+                      style: TextStyle(
+                        color: isSelected ? AppColors.accent : AppColors.inkMuted,
+                      ),
+                    ),
+                ],
+              ),
               style: TextStyle(
-                color: isSelected ? Colors.blue[700] : Colors.white,
-                fontWeight: FontWeight.bold,
+                color: isSelected ? AppColors.ink : AppColors.inkSecondary,
+                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
                 fontSize: 14,
+                fontFeatures: tabularFigures,
               ),
             ),
           ),
@@ -187,33 +204,26 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
 
   Widget _buildEmptyState() {
     final icon = selectedTab == 'Upcoming'
-        ? Icons.calendar_today
+        ? Icons.calendar_today_outlined
         : selectedTab == 'Past'
             ? Icons.history
-            : Icons.cancel;
+            : Icons.event_busy_outlined;
     final text = selectedTab == 'Upcoming'
         ? 'No upcoming appointments'
         : selectedTab == 'Past'
             ? 'No past appointments'
             : 'No declined requests';
     return Padding(
-      padding: const EdgeInsets.only(top: 80),
+      padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
       child: Column(
         children: [
-          Icon(icon, size: 80, color: Colors.grey[300]),
-          const SizedBox(height: 20),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
+          Icon(icon, size: 32, color: AppColors.inkMuted),
+          const SizedBox(height: 12),
+          Text(text, style: AppText.cardTitle),
+          const SizedBox(height: 4),
+          const Text(
             'Book an appointment from the Doctors tab',
-            style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            style: AppText.secondary,
           ),
         ],
       ),
@@ -253,12 +263,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
     final doctor = appointment.doctor;
     final cancelling = _cancellingId == appointment.id;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
@@ -266,178 +273,127 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
           ),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with status
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                border: Border(
-                  bottom: BorderSide(color: color.withValues(alpha: 0.3)),
+            // When, then the status, like a line on the ward board
+            Row(
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: appointment.time),
+                        TextSpan(
+                          text: '   ${formatDate(appointment.date)}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.inkSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: AppText.figure.copyWith(fontSize: 17),
+                  ),
+                ),
+                StatusChip(label: appointment.status, color: color),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                InitialsAvatar(initials: doctor?.initials ?? 'DR', radius: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(doctor?.displayName ?? 'Doctor', style: AppText.cardTitle),
+                      const SizedBox(height: 2),
+                      Text(doctor?.specialization ?? '', style: AppText.secondary),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(_statusIcon(appointment.status), color: color, size: 16),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(_statusText(appointment), style: AppText.secondary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Hospital', style: AppText.meta),
+                      const SizedBox(height: 2),
+                      Text(doctor?.hospital ?? '—', style: AppText.body),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text('Fee', style: AppText.meta),
+                    const SizedBox(height: 2),
+                    Text(
+                      doctor?.feeLabel ?? '—',
+                      style: AppText.figure.copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (appointment.reason.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Reason: ${appointment.reason}', style: AppText.secondary),
+            ],
+            if (appointment.isPending && appointment.isUpcoming) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: cancelling ? null : () => _cancel(appointment),
+                  icon: cancelling
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.close, size: 18),
+                  label: const Text('Cancel request'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.negative,
+                    minimumSize: const Size(64, 44),
+                  ),
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(_statusIcon(appointment.status), color: color, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _statusText(appointment),
-                      style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
+            ],
+            if (appointment.status == 'Completed' && doctor != null) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _bookAgain(appointment),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Book again'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.accent,
+                    minimumSize: const Size(64, 44),
                   ),
-                  StatusChip(label: appointment.status, color: color),
-                ],
+                ),
               ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      InitialsAvatar(initials: doctor?.initials ?? 'DR', radius: 32),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              doctor?.displayName ?? 'Doctor',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              doctor?.specialization ?? '',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Icon(Icons.calendar_today,
-                                    size: 14, color: Colors.blue[600]),
-                                const SizedBox(width: 4),
-                                Text(
-                                  formatDate(appointment.date),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blue[700],
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Icon(Icons.access_time,
-                                    size: 14, color: Colors.blue[600]),
-                                const SizedBox(width: 4),
-                                Text(
-                                  appointment.time,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blue[700],
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Hospital',
-                                style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-                            const SizedBox(height: 4),
-                            Text(
-                              doctor?.hospital ?? '—',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('Fee',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-                          const SizedBox(height: 4),
-                          Text(
-                            doctor?.feeLabel ?? '—',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue[700],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  if (appointment.reason.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Reason: ${appointment.reason}',
-                        style: TextStyle(fontSize: 13, color: Colors.grey[800]),
-                      ),
-                    ),
-                  ],
-                  if (appointment.isPending && appointment.isUpcoming) ...[
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: cancelling ? null : () => _cancel(appointment),
-                        icon: cancelling
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.close),
-                        label: const Text('Cancel Request'),
-                        style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                      ),
-                    ),
-                  ],
-                  if (appointment.status == 'Completed' && doctor != null) ...[
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _bookAgain(appointment),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Book Again'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            ],
           ],
         ),
       ),
@@ -458,40 +414,43 @@ class AppointmentDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue[400],
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Appointment Details', style: TextStyle(color: Colors.white)),
-        centerTitle: true,
+        title: const Text('Appointment details'),
+        titleSpacing: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: color.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: color),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   'Status: ${appointment.status}',
                   style: TextStyle(
                     color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           _section('Doctor', [
             _row('Name', doctor?.displayName ?? '—'),
             _row('Speciality', doctor?.specialization ?? '—'),
@@ -510,41 +469,17 @@ class AppointmentDetailScreen extends StatelessWidget {
   }
 
   Widget _section(String title, List<Widget> rows) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            ...rows,
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+    return AppCard(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 100,
-            child: Text(label, style: TextStyle(color: Colors.grey[600])),
-          ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
-          ),
+          Text(title, style: AppText.cardTitle),
+          const SizedBox(height: 8),
+          ...rows,
         ],
       ),
     );
   }
+
+  Widget _row(String label, String value) => InfoRow(label: label, value: value);
 }

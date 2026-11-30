@@ -227,7 +227,7 @@ export default function AdminDoctors() {
     <>
       <div className="page-header">
         <h2>Doctors</h2>
-        <p className="page-subtitle">Add doctors, keep their details current, and remove accounts that are no longer needed.</p>
+        <p className="page-subtitle">Add doctors, keep their details current and remove accounts that are no longer needed</p>
       </div>
 
       <PageToolbar search={search} onSearch={setSearch} placeholder="Search doctors">

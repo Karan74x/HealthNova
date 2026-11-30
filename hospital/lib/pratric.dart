@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hospital/widgets/common.dart';
 
 class BannerSection extends StatefulWidget {
   const BannerSection({super.key});
@@ -13,19 +14,19 @@ class _BannerSectionState extends State<BannerSection> {
 
   final List<Map<String, dynamic>> _banners = [
     {
-      'title': 'Book a Specialist',
+      'title': 'Book a specialist',
       'description':
           'Browse HealthNova doctors by name or speciality and request an appointment in a few taps.',
       'image':
           'https://randomuser.me/api/portraits/men/32.jpg', // replace with your doctor image
-      'color': Colors.teal,
+      'color': AppColors.surface,
     },
     {
-      'title': 'Know Your Risk',
+      'title': 'Know your risk',
       'description':
-          'Check your risk of diabetes, heart disease and four other conditions with our trained models.',
+          'Check your risk of diabetes, heart disease and four other conditions.',
       'image': 'https://randomuser.me/api/portraits/women/44.jpg',
-      'color': Colors.blue,
+      'color': AppColors.surface,
     },
   ];
 
@@ -55,6 +56,7 @@ class _BannerSectionState extends State<BannerSection> {
                 decoration: BoxDecoration(
                   color: banner['color'],
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
                   children: [
@@ -65,19 +67,12 @@ class _BannerSectionState extends State<BannerSection> {
                         children: [
                           Text(
                             banner['title'],
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppText.section,
                           ),
                           const SizedBox(height: 8),
                           Text(
                             banner['description'],
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
+                            style: AppText.secondary,
                           ),
                         ],
                       ),
@@ -93,9 +88,9 @@ class _BannerSectionState extends State<BannerSection> {
                           // Offline or blocked: show an icon instead
                           errorBuilder: (context, error, stackTrace) =>
                               const Icon(
-                                Icons.medical_services,
-                                color: Colors.white,
-                                size: 56,
+                                Icons.medical_services_outlined,
+                                color: AppColors.inkMuted,
+                                size: 32,
                               ),
                         ),
                       ),
@@ -106,7 +101,7 @@ class _BannerSectionState extends State<BannerSection> {
             },
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_banners.length, (index) {
@@ -114,10 +109,10 @@ class _BannerSectionState extends State<BannerSection> {
             return AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: isActive ? 10 : 8,
-              height: isActive ? 10 : 7,
+              width: 8,
+              height: 8,
               decoration: BoxDecoration(
-                color: isActive ? Colors.teal : Colors.grey,
+                color: isActive ? AppColors.accent : AppColors.border,
                 shape: BoxShape.circle,
               ),
             );

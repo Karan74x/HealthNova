@@ -7,19 +7,16 @@ import "./StatCard.css";
  * `pending` marks a statistic that has no endpoint yet, so the card shows a
  * dash rather than an invented number.
  */
+// `icon` is still accepted so callers stay unchanged, but a stat card is its
+// label and its figure: an icon in a tinted square only decorated it.
 export default function StatCard({ icon: Icon, label, value, to, note, pending = false }) {
   const body = (
-    <>
-      <span className="stat-card-icon" aria-hidden="true">
-        {Icon && <Icon size={20} />}
-      </span>
-      <div className="stat-card-body">
-        <p className="stat-card-label">{label}</p>
-        <p className="stat-card-value">{pending || value === null || value === undefined ? "—" : value}</p>
-        {pending && <p className="stat-card-note">Pending backend</p>}
-        {!pending && note && <p className="stat-card-note">{note}</p>}
-      </div>
-    </>
+    <div className="stat-card-body">
+      <p className="stat-card-label">{label}</p>
+      <p className="stat-card-value">{pending || value === null || value === undefined ? "—" : value}</p>
+      {pending && <p className="stat-card-note">Pending backend</p>}
+      {!pending && note && <p className="stat-card-note">{note}</p>}
+    </div>
   );
 
   const className = `stat-card${pending ? " stat-card-pending" : ""}`;

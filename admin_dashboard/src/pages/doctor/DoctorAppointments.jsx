@@ -10,7 +10,7 @@ import { useToast } from "../../components/Toast";
 import { useResource } from "../../hooks/useResource";
 import { listAppointments, setAppointmentStatus } from "../../api/doctorApi";
 import { getErrorMessage } from "../../api/axiosInstance";
-import { APPOINTMENT_STATUSES, STATUS_VARIANT, formatDate, formatDateTime, personName } from "../../utils/format";
+import { APPOINTMENT_STATUSES, STATUS_VARIANT, formatDate, formatDateTime, formatTime, personName } from "../../utils/format";
 
 const ACTION_MESSAGES = {
   Approved: "Appointment accepted.",
@@ -65,7 +65,7 @@ function AppointmentDetails({ appointment, busy, onChange, onClose }) {
       <div className="prediction-summary">
         <Badge variant={STATUS_VARIANT[appointment.status]}>{appointment.status}</Badge>
         <span className="table-primary">
-          {formatDate(appointment.date)} · {appointment.time}
+          {formatDate(appointment.date)} · {formatTime(appointment.time)}
         </span>
       </div>
       <dl className="profile-list detail-list">
@@ -152,8 +152,8 @@ export default function DoctorAppointments() {
       label: "Date & time",
       render: (appointment) => (
         <div>
-          <div>{formatDate(appointment.date)}</div>
-          <div className="table-muted">{appointment.time}</div>
+          <div className="time">{formatDate(appointment.date)}</div>
+          <div className="table-muted time">{formatTime(appointment.time)}</div>
         </div>
       ),
     },
@@ -181,7 +181,7 @@ export default function DoctorAppointments() {
     <>
       <div className="page-header">
         <h2>Appointments</h2>
-        <p className="page-subtitle">Accept or decline new requests and mark visits as completed.</p>
+        <p className="page-subtitle">Accept or decline new requests and mark visits as completed</p>
       </div>
 
       <PageToolbar

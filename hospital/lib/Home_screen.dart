@@ -95,23 +95,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        iconTheme: const IconThemeData(color: Colors.black),
-        title: const Text(
-          'HealthNova',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
+        title: const Text('HealthNova'),
+        titleSpacing: 0,
         actions: [
           IconButton(
             tooltip: 'My appointments',
             onPressed: () => widget.onOpenTab(appointmentsTab),
-            icon: const Icon(Icons.notifications_none, color: Colors.black),
+            icon: const Icon(Icons.event_note_outlined),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       drawer: _buildDrawer(context),
@@ -122,12 +115,12 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, snapshot) {
             final data = snapshot.data;
             return ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(top: 20, bottom: 32),
               children: [
                 _buildGreetingHeader(),
-                const SizedBox(height: 12),
-                _buildSearchBar(),
                 const SizedBox(height: 20),
+                _buildSearchBar(),
+                const SizedBox(height: 16),
                 _buildBannerCarousel(),
                 const SizedBox(height: 24),
                 if (snapshot.connectionState != ConnectionState.done)
@@ -155,21 +148,21 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==================== DRAWER ====================
   Widget _buildDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(),
       child: SafeArea(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
             _buildDrawerHeader(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _buildDrawerMenuItem(
-              icon: Icons.home,
+              icon: Icons.home_outlined,
               title: 'Home',
               onTap: () => Navigator.pop(context),
             ),
             _buildDrawerMenuItem(
-              icon: Icons.medical_services,
-              title: 'Find a Doctor',
+              icon: Icons.group_outlined,
+              title: 'Find a doctor',
               onTap: () => _switchTab(doctorsTab),
             ),
             FutureBuilder<_HomeData>(
@@ -180,31 +173,33 @@ class _HomeScreenState extends State<HomeScreen> {
                         .length ??
                     0;
                 return _buildDrawerMenuItem(
-                  icon: Icons.calendar_today,
-                  title: 'My Appointments',
-                  badge: upcoming > 0 ? '$upcoming' : null,
+                  icon: Icons.calendar_month_outlined,
+                  title: 'My appointments',
+                  badge: upcoming > 0 ? '$upcoming upcoming' : null,
                   onTap: () => _switchTab(appointmentsTab),
                 );
               },
             ),
             _buildDrawerMenuItem(
-              icon: Icons.monitor_heart,
-              title: 'Health Reports',
+              icon: Icons.monitor_heart_outlined,
+              title: 'Health reports',
               onTap: () => _switchTab(reportsTab),
             ),
             _buildDrawerMenuItem(
-              icon: Icons.person,
-              title: 'My Profile',
+              icon: Icons.person_outline,
+              title: 'My profile',
               onTap: () => _switchTab(profileTab),
             ),
-            const Divider(height: 20, thickness: 1, indent: 16, endIndent: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Divider(indent: 16, endIndent: 16),
+            ),
             _buildDrawerMenuItem(
               icon: Icons.logout,
-              title: 'Logout',
-              isLogout: true,
+              title: 'Log out',
               onTap: _showLogoutDialog,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             _buildDrawerFooter(),
           ],
         ),
@@ -219,46 +214,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildDrawerHeader() {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blue[600]!, Colors.blue[400]!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.hairline)),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: Colors.white,
-            child: Text(
-              _initials,
-              style: TextStyle(
-                color: Colors.blue[700],
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          InitialsAvatar(initials: _initials, radius: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  Session.displayName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text(Session.displayName, style: AppText.cardTitle),
                 const SizedBox(height: 4),
-                Text(
-                  Session.email,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
+                Text(Session.email, style: AppText.meta),
               ],
             ),
           ),
@@ -272,59 +242,22 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     String? badge,
     required VoidCallback onTap,
-    bool isLogout = false,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: Icon(
-        icon,
-        color: isLogout ? Colors.red : Colors.grey[700],
-        size: 22,
-      ),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: isLogout ? Colors.red : Colors.black87,
-        ),
-      ),
-      trailing: badge != null
-          ? Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.red,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                badge,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            )
-          : Icon(Icons.arrow_forward_ios, size: 12, color: Colors.grey[400]),
+      minTileHeight: 48,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      horizontalTitleGap: 12,
+      leading: Icon(icon, color: AppColors.inkSecondary, size: 20),
+      title: Text(title, style: AppText.body.copyWith(fontSize: 15)),
+      trailing: badge != null ? Text(badge, style: AppText.meta) : null,
       onTap: onTap,
-      hoverColor: Colors.blue.withValues(alpha: 0.1),
     );
   }
 
   Widget _buildDrawerFooter() {
-    return Column(
-      children: [
-        Text(
-          'HealthNova',
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text('v1.0.0', style: TextStyle(color: Colors.grey[400], fontSize: 11)),
-      ],
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Text('HealthNova  v1.0.0', style: AppText.meta),
     );
   }
 
@@ -332,17 +265,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        title: const Text('Log out?'),
+        content: const Text('You will need your email and password to sign in again.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+            style: TextButton.styleFrom(foregroundColor: AppColors.negative),
+            child: const Text('Log out'),
           ),
         ],
       ),
@@ -357,34 +290,24 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ==================== GREETING HEADER ====================
+  // ==================== HEADER ====================
+  // Today's date and whose file this is, instead of a greeting.
   Widget _buildGreetingHeader() {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          InitialsAvatar(initials: _initials, radius: 30),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Hi, welcome back',
-                  style: TextStyle(color: Colors.blue, fontSize: 16),
-                ),
-                Text(
-                  Session.displayName,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text(formatDate(DateTime.now()), style: AppText.meta),
+                const SizedBox(height: 4),
+                Text(Session.displayName, style: AppText.pageTitle),
               ],
             ),
           ),
+          InitialsAvatar(initials: _initials, radius: 20),
         ],
       ),
     );
@@ -393,189 +316,77 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==================== SEARCH BAR ====================
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: TextField(
         controller: searchController,
         textInputAction: TextInputAction.search,
         onSubmitted: _openDoctors,
         decoration: InputDecoration(
-          hintText: 'Search doctor, speciality or hospital',
-          hintStyle: const TextStyle(color: Colors.grey),
-          prefixIcon: const Icon(Icons.search, color: Colors.grey),
+          hintText: 'Search doctors, specialities, hospitals',
+          prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: IconButton(
             tooltip: 'Search',
-            icon: const Icon(Icons.tune, color: Colors.blue),
+            icon: const Icon(Icons.arrow_forward, size: 20),
             onPressed: () => _openDoctors(searchController.text),
           ),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey[300]!),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey[300]!),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Colors.blue, width: 2),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );
   }
 
-  // ==================== BANNER CAROUSEL ====================
+  // ==================== QUICK ACTIONS ====================
+  // The two things a patient comes here to do, as two quiet rows.
   Widget _buildBannerCarousel() {
     final banners = [
       (
-        title: 'Book a Specialist',
-        text: 'Request an appointment with a HealthNova doctor in a few taps.',
-        action: 'Book Now',
-        icon: Icons.medical_services,
-        colors: [Colors.blue[600]!, Colors.blue[300]!],
+        title: 'Book a specialist',
+        text: 'Request a time with a HealthNova doctor',
+        icon: Icons.medical_services_outlined,
         tab: doctorsTab,
       ),
       (
-        title: 'Check Your Health Risk',
-        text: 'Six screening checks powered by trained machine-learning models.',
-        action: 'Start Check',
-        icon: Icons.monitor_heart,
-        colors: [Colors.teal[600]!, Colors.teal[300]!],
+        title: 'Check your health risk',
+        text: 'Six checks, from diabetes to stroke',
+        icon: Icons.monitor_heart_outlined,
         tab: reportsTab,
       ),
     ];
 
-    return SizedBox(
-      height: 160,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: banners.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final banner = banners[index];
-          return Container(
-            width: 300,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: banner.colors,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: banner.colors.first.withValues(alpha: 0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -20,
-                  top: -20,
-                  child: Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.12),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 16,
-                  bottom: 16,
-                  child: Icon(
-                    banner.icon,
-                    size: 56,
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            for (var i = 0; i < banners.length; i++) ...[
+              if (i > 0) const Divider(indent: 52),
+              InkWell(
+                onTap: () => widget.onOpenTab(banners[i].tab),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            banner.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            width: 190,
-                            child: Text(
-                              banner.text,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      ElevatedButton(
-                        onPressed: () => widget.onOpenTab(banner.tab),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                        ),
-                        child: Text(
-                          banner.action,
-                          style: TextStyle(
-                            color: banner.colors.first,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
+                      Icon(banners[i].icon, size: 20, color: AppColors.inkSecondary),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(banners[i].title, style: AppText.cardTitle),
+                            const SizedBox(height: 2),
+                            Text(banners[i].text, style: AppText.secondary),
+                          ],
                         ),
                       ),
+                      const Icon(Icons.chevron_right, size: 20, color: AppColors.inkMuted),
                     ],
                   ),
                 ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _sectionTitle(String title, {VoidCallback? onSeeAll}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          if (onSeeAll != null)
-            TextButton(onPressed: onSeeAll, child: const Text('See All')),
-        ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -590,26 +401,35 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle(
-          'Upcoming Appointment',
-          onSeeAll: () => widget.onOpenTab(appointmentsTab),
+        SectionHeader(
+          title: 'Next appointment',
+          actionLabel: 'See all',
+          onAction: () => widget.onOpenTab(appointmentsTab),
         ),
+        const SizedBox(height: 4),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: upcoming.isEmpty
-              ? Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: ListTile(
-                    leading: const Icon(Icons.event_available, color: Colors.blue),
-                    title: const Text('No upcoming appointments'),
-                    subtitle: const Text('Book a doctor in a few taps.'),
-                    trailing: TextButton(
-                      onPressed: () => widget.onOpenTab(doctorsTab),
-                      child: const Text('Book'),
-                    ),
+              ? AppCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.event_available_outlined, size: 20),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('No upcoming appointments', style: AppText.cardTitle),
+                            SizedBox(height: 2),
+                            Text('Pick a doctor to request a time', style: AppText.secondary),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => widget.onOpenTab(doctorsTab),
+                        child: const Text('Book'),
+                      ),
+                    ],
                   ),
                 )
               : _NextAppointmentCard(
@@ -621,7 +441,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ==================== CATEGORIES SECTION ====================
+  // ==================== SPECIALITIES ====================
   Widget _buildCategoriesSection(List<Doctor> doctors) {
     final categories = doctors
         .map((doctor) => doctor.specialization)
@@ -631,24 +451,22 @@ class _HomeScreenState extends State<HomeScreen> {
       ..sort();
     if (categories.isEmpty) return const SizedBox.shrink();
 
-    final palette = [
-      [Colors.indigo[400]!, Colors.indigo[600]!],
-      [Colors.pink[300]!, Colors.pink[500]!],
-      [Colors.teal[400]!, Colors.teal[600]!],
-      [Colors.orange[400]!, Colors.orange[700]!],
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Categories', onSeeAll: () => widget.onOpenTab(doctorsTab)),
+        SectionHeader(
+          title: 'Specialities',
+          actionLabel: 'See all',
+          onAction: () => widget.onOpenTab(doctorsTab),
+        ),
+        const SizedBox(height: 4),
         SizedBox(
-          height: 100,
+          height: 72,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: categories.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final count = doctors
                   .where((doctor) => doctor.specialization == categories[index])
@@ -656,7 +474,6 @@ class _HomeScreenState extends State<HomeScreen> {
               return _buildCategoryCard(
                 title: categories[index],
                 subtitle: count == 1 ? '1 doctor' : '$count doctors',
-                colors: palette[index % palette.length],
                 onTap: () => _openDoctors(categories[index]),
               );
             },
@@ -669,77 +486,55 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildCategoryCard({
     required String title,
     required String subtitle,
-    required List<Color> colors,
     required VoidCallback onTap,
   }) {
-    return Container(
-      width: 140,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colors.last.withValues(alpha: 0.2),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ],
+    return SizedBox(
+      width: 148,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.body.copyWith(fontWeight: FontWeight.w500),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(subtitle, style: AppText.meta),
+          ],
         ),
       ),
     );
   }
 
-  // ==================== ALL DOCTORS SECTION ====================
+  // ==================== DOCTORS ====================
   Widget _buildAllDoctorsSection(List<Doctor> doctors) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('All Doctors', onSeeAll: () => widget.onOpenTab(doctorsTab)),
+        SectionHeader(
+          title: 'Doctors',
+          actionLabel: 'See all',
+          onAction: () => widget.onOpenTab(doctorsTab),
+        ),
+        const SizedBox(height: 4),
         if (doctors.isEmpty)
           const EmptyView(
-            icon: Icons.person_search,
-            message: 'No doctors have been added yet.',
+            icon: Icons.person_search_outlined,
+            message: 'No doctors have been added yet',
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
                 for (final doctor in doctors.take(3))
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: _buildDoctorCard(doctor),
                   ),
               ],
@@ -750,95 +545,53 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDoctorCard(Doctor doctor) {
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _openDoctor(doctor),
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Row(
-            children: [
-              InitialsAvatar(initials: doctor.initials, radius: 36),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      doctor.displayName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      doctor.specialization,
-                      style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(Icons.work, color: Colors.amber[700], size: 14),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            '${doctor.experience} years • ${doctor.hospital}',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            doctor.availability.isEmpty
-                                ? doctor.feeLabel
-                                : doctor.availability,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.green[700],
-                            ),
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => _openDoctor(doctor),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 4,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: const Text(
-                            'Book',
-                            style: TextStyle(fontSize: 12, color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+    return AppCard(
+      onTap: () => _openDoctor(doctor),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InitialsAvatar(initials: doctor.initials, radius: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(doctor.displayName, style: AppText.cardTitle),
+                const SizedBox(height: 2),
+                Text(doctor.specialization, style: AppText.secondary),
+                const SizedBox(height: 8),
+                Text(
+                  '${doctor.experience} yrs  ·  ${doctor.hospital}',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.meta,
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  doctor.availability.isEmpty ? doctor.feeLabel : doctor.availability,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.meta,
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: () => _openDoctor(doctor),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+            child: const Text('Book'),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// The next visit, set like an entry on the clinic's ward board: the day on
+/// an ink-blue tab, the time in tabular figures, then who and where.
 class _NextAppointmentCard extends StatelessWidget {
   const _NextAppointmentCard({required this.appointment, required this.onTap});
 
@@ -848,50 +601,82 @@ class _NextAppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final doctor = appointment.doctor;
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              InitialsAvatar(initials: doctor?.initials ?? 'DR'),
-              const SizedBox(width: 16),
-              Expanded(
+    final date = appointment.date;
+    const onAccent = TextStyle(
+      fontSize: 13,
+      height: 1.3,
+      color: Color(0xCCFFFFFF),
+    );
+
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 76,
+              color: AppColors.accent,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(weekdayShort(date), style: onAccent),
+                  const SizedBox(height: 2),
+                  Text(
+                    date == null ? '—' : '${date.day}',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      height: 1.1,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      fontFeatures: tabularFigures,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(monthShort(date), style: onAccent),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      doctor?.displayName ?? 'Doctor',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      doctor?.specialization ?? '',
-                      style: const TextStyle(color: Colors.grey),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            appointment.time,
+                            style: AppText.figure.copyWith(fontSize: 20, height: 1.2),
+                          ),
+                        ),
+                        StatusChip(
+                          label: appointment.status,
+                          color: statusColor(appointment.status),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
+                    Text(doctor?.displayName ?? 'Doctor', style: AppText.cardTitle),
+                    const SizedBox(height: 2),
                     Text(
-                      '${formatDate(appointment.date)} · ${appointment.time}',
-                      style: TextStyle(
-                        color: Colors.green[700],
-                        fontWeight: FontWeight.bold,
-                      ),
+                      [
+                        doctor?.specialization ?? '',
+                        doctor?.hospital ?? '',
+                      ].where((part) => part.isNotEmpty).join('  ·  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.secondary,
                     ),
                   ],
                 ),
               ),
-              StatusChip(
-                label: appointment.status,
-                color: statusColor(appointment.status),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

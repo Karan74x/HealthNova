@@ -6,11 +6,11 @@ import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import LoadingState from "../../components/LoadingState";
 import ErrorState from "../../components/ErrorState";
-import Badge from "../../components/Badge";
+import RiskBadge from "../../components/RiskBadge";
 import { useToast } from "../../components/Toast";
 import { useResource } from "../../hooks/useResource";
 import { deletePatient, listPatients, listPredictions } from "../../api/adminApi";
-import { formatDate, formatDateTime, personName, RISK_VARIANT } from "../../utils/format";
+import { formatDate, formatDateTime, personName } from "../../utils/format";
 
 function age(dob) {
   if (!dob) return null;
@@ -72,9 +72,7 @@ function PatientDetails({ patient, onClose }) {
                   <div className="table-muted">{formatDateTime(prediction.createdAt)}</div>
                 </div>
                 <div className="history-meta">
-                  <Badge variant={RISK_VARIANT[prediction.riskLevel] || "neutral"}>
-                    {prediction.riskLevel || "—"} risk
-                  </Badge>
+                  <RiskBadge level={prediction.riskLevel} suffix=" risk" />
                   {prediction.confidence !== undefined && (
                     <span className="table-muted">{prediction.confidence}/100</span>
                   )}
@@ -115,7 +113,7 @@ export default function AdminPatients() {
         return years === null ? "—" : `${years} yrs`;
       },
     },
-    { key: "createdAt", label: "Registered", render: (patient) => formatDate(patient.createdAt) },
+    { key: "createdAt", label: "Registered", render: (patient) => <span className="time">{formatDate(patient.createdAt)}</span> },
     {
       key: "actions",
       label: "Actions",

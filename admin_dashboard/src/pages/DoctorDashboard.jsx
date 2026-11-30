@@ -8,14 +8,12 @@ import ErrorState from "../components/ErrorState";
 import Badge from "../components/Badge";
 import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
-import { useAuth } from "../hooks/useAuth";
 import { getStats, listAppointments, setAppointmentStatus } from "../api/doctorApi";
 import { getErrorMessage } from "../api/axiosInstance";
-import { STATUS_VARIANT, formatDate, isToday, minutesOf, personName } from "../utils/format";
+import { STATUS_VARIANT, formatDate, formatTime, formatToday, isToday, minutesOf, personName } from "../utils/format";
 import "./Dashboard.css";
 
 export default function DoctorDashboard() {
-  const { user } = useAuth();
   const notify = useToast();
   const [busyId, setBusyId] = useState(null);
 
@@ -45,10 +43,10 @@ export default function DoctorDashboard() {
   const figures = stats.data || {};
   const ready = stats.status === "ready";
   const cards = [
-    { label: "Today's Appointments", icon: CalendarClock, value: figures.todaysAppointments },
-    { label: "Pending Requests", icon: CalendarCheck, value: figures.pendingRequests },
-    { label: "Patients Seen", icon: Users, value: figures.patientsSeen, to: "/doctor/patients" },
-    { label: "Completed Visits", icon: CheckCircle2, value: figures.completedVisits },
+    { label: "Today’s appointments", icon: CalendarClock, value: figures.todaysAppointments },
+    { label: "Pending requests", icon: CalendarCheck, value: figures.pendingRequests },
+    { label: "Patients seen", icon: Users, value: figures.patientsSeen, to: "/doctor/patients" },
+    { label: "Completed visits", icon: CheckCircle2, value: figures.completedVisits },
   ];
 
   const list = appointments.data || [];
@@ -73,8 +71,8 @@ export default function DoctorDashboard() {
       label: "Requested for",
       render: (row) => (
         <div>
-          <div>{formatDate(row.date)}</div>
-          <div className="table-muted">{row.time}</div>
+          <div className="time">{formatDate(row.date)}</div>
+          <div className="table-muted time">{formatTime(row.time)}</div>
         </div>
       ),
     },
@@ -106,7 +104,7 @@ export default function DoctorDashboard() {
   ];
 
   const todayColumns = [
-    { key: "time", label: "Time", render: (row) => <span className="table-primary">{row.time}</span> },
+    { key: "time", label: "Time", render: (row) => <span className="schedule-time">{formatTime(row.time)}</span> },
     { key: "patient", label: "Patient", render: (row) => personName(row.patient) },
     { key: "reason", label: "Reason", render: (row) => row.reason || "—" },
     {
@@ -119,8 +117,8 @@ export default function DoctorDashboard() {
   return (
     <>
       <div className="page-header">
-        <h2>Welcome back{user.name ? `, Dr. ${user.name.replace(/^Dr\.?\s*/i, "").split(" ")[0]}` : ""}</h2>
-        <p className="page-subtitle">Your appointments and requests at a glance.</p>
+        <h2>{formatToday()}</h2>
+        <p className="page-subtitle">Requests to review and your schedule for today</p>
       </div>
 
       <div className="dashboard-stats">
@@ -142,7 +140,9 @@ export default function DoctorDashboard() {
         <>
           <section className="dashboard-section">
             <div className="dashboard-section-head">
-              <h3>Requests to review</h3>
+              <h3>
+                Requests to review <span className="dashboard-count">{requests.length}</span>
+              </h3>
               <Link to="/doctor/appointments" className="dashboard-section-link">
                 All appointments <ArrowRight size={16} />
               </Link>
@@ -156,7 +156,9 @@ export default function DoctorDashboard() {
 
           <section className="dashboard-section">
             <div className="dashboard-section-head">
-              <h3>Today’s schedule</h3>
+              <h3>
+                Today’s schedule <span className="dashboard-count">{today.length}</span>
+              </h3>
             </div>
             <DataTable columns={todayColumns} rows={today} empty="Nothing scheduled for today." />
           </section>
