@@ -87,3 +87,18 @@ export function minutesOf(time) {
   if (meridiem) hours = (hours % 12) + (meridiem === "PM" ? 12 : 0);
   return hours * 60 + Number(match[2]);
 }
+
+// One way to write a clock time across the dashboard: "01:15 PM" and
+// "1:15 PM" both read "1:15 PM". Anything unreadable is shown as stored.
+export function formatTime(time) {
+  if (!time) return "—";
+  const text = String(time).trim();
+  const match = /^0?(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(text);
+  if (!match) return text;
+  return `${Number(match[1])}:${match[2]}${match[3] ? ` ${match[3].toUpperCase()}` : ""}`;
+}
+
+// The dashboard title: the day itself, e.g. "Friday, November 27"
+export function formatToday() {
+  return new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+}

@@ -167,7 +167,9 @@ function DoctorForm({ doctor, onClose, onSaved }) {
         <Field label="Experience (years)" name="experience" type="number" min="0" {...shared} />
         <Field label="Consultation fee (₹)" name="fee" type="number" min="0" {...shared} />
         <Field label="Hospital or clinic" name="hospital" full {...shared} />
-        <Field label="Availability" name="availability" full placeholder="e.g. Mon–Fri, 10:00 AM – 2:00 PM" {...shared} />
+        <Field label="Availability" name="availability" full placeholder="e.g. Mon–Fri, 10:00 AM – 2:00 PM"
+          hint="Patients see this when they book. Written like the example, it also limits booking to those days and times."
+          {...shared} />
       </form>
     </Modal>
   );
@@ -225,7 +227,7 @@ export default function AdminDoctors() {
     <>
       <div className="page-header">
         <h2>Doctors</h2>
-        <p className="page-subtitle">Add doctors, keep their details current, and remove accounts that are no longer needed.</p>
+        <p className="page-subtitle">Add doctors, keep their details current and remove accounts that are no longer needed</p>
       </div>
 
       <PageToolbar search={search} onSearch={setSearch} placeholder="Search doctors">

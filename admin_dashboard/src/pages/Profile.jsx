@@ -288,7 +288,7 @@ function PracticeForm({ onSaved }) {
             value={form.availability}
             onChange={onChange}
           />
-          <span className="field-hint">Patients see this in the app when they book you.</span>
+          <span className="field-hint">Patients see this when they book you. Written like the example, it also limits booking to those days and times.</span>
         </div>
       </div>
       <SaveBar saving={saving} dirty={dirty} onReset={() => setForm(initial)} />
@@ -321,7 +321,7 @@ export default function Profile() {
     <>
       <div className="page-header">
         <h2>Profile</h2>
-        <p className="page-subtitle">Keep your details up to date.</p>
+        <p className="page-subtitle">Your account and contact details</p>
       </div>
 
       <section className="card profile-card profile-identity">
@@ -332,7 +332,7 @@ export default function Profile() {
           <p className="card-title">{account.data.name || account.data.email}</p>
           <p className="card-subtitle">{account.data.email}</p>
         </div>
-        <Badge variant="info">{account.data.role}</Badge>
+        <Badge variant="neutral">{account.data.role}</Badge>
       </section>
 
       <AccountForm

@@ -20,6 +20,14 @@ const futureDay = (days) => {
   return day.toISOString().slice(0, 10);
 };
 
+// The next date on a given weekday (1 is Monday), at least two days ahead
+const nextWeekday = (weekday) => {
+  for (let days = 2; ; days += 1) {
+    const day = futureDay(days);
+    if ((new Date(`${day}T12:00:00Z`).getUTCDay() || 7) === weekday) return day;
+  }
+};
+
 process.env.JWT_SECRET = "test-secret";
 
 const registry = buildRegistry();
@@ -47,6 +55,7 @@ require.cache[modelPath("predictionModel.js")] = { exports: predictionStub };
 
 const http = require("http");
 const app = require("../src/app.js");
+const { parseAvailability } = require("../src/services/doctorSchedule.js");
 
 // ------------------------------------------------------------------ helpers
 let server;
@@ -269,6 +278,46 @@ async function main() {
   check("name search finds only that doctor", named?.data?.length === 1, `${named?.data?.length} returned`);
   await expectStatus("search text is not treated as a regex", "GET", "/api/patient/doctors?search=(", { auth: patientAuth }, 200);
   await expectStatus("admin search text is not treated as a regex", "GET", "/api/admin/patients?search=*", { auth: adminAuth }, 200);
+
+  console.log("\n--- doctor hours ---");
+  const reads = (text, weekdays, startMinutes, endMinutes) =>
+    check(`reads "${text}"`,
+      JSON.stringify(parseAvailability(text)) === JSON.stringify({ weekdays, startMinutes, endMinutes }),
+      JSON.stringify(parseAvailability(text)));
+  reads("Mon–Sat, 16:00–19:00", [1, 2, 3, 4, 5, 6], 960, 1140);
+  reads("Mon–Fri, 10:00 AM – 2:00 PM", [1, 2, 3, 4, 5], 600, 840);
+  reads("Mon, Wed & Fri 1:00 - 5:00 pm", [1, 3, 5], 780, 1020);
+  reads("monday to friday 10 - 2 pm", [1, 2, 3, 4, 5], 600, 840);
+  reads("Sat-Mon 9am-5pm", [1, 6, 7], 540, 1020);
+  reads("Daily 09:00-17:00", [1, 2, 3, 4, 5, 6, 7], 540, 1020);
+  reads("10:00 AM to 2:00 PM", [1, 2, 3, 4, 5, 6, 7], 600, 840);
+  for (const unclear of ["", "Set your availability in Profile", "Mon-Fri", "Mon-Fri 10-2", "Mon-Fri 9:00-5:00",
+    "Mon-Fri 4:00-7:00", "Mon-Fri 9:00-12:00, 14:00-17:00", "Someday 10:00-14:00", "Mon 14:00-14:15", "Mon 22:00-06:00"]) {
+    check(`leaves "${unclear}" unrestricted`, parseAvailability(unclear) === null, JSON.stringify(parseAvailability(unclear)));
+  }
+
+  await expectStatus("doctor sets their hours", "PUT", "/api/doctor/profile",
+    { auth: otherDoctorAuth, body: { availability: "Mon–Sat, 16:00–19:00" } }, 200);
+  const listed = await expectStatus("doctors list with their schedules", "GET", "/api/patient/doctors", { auth: patientAuth }, 200);
+  const listedSchedule = (id) => listed?.data?.find((d) => String(d._id) === String(id))?.schedule;
+  check("readable hours come back as a schedule", listedSchedule(ids.otherDoctorId)?.startMinutes === 960,
+    JSON.stringify(listedSchedule(ids.otherDoctorId)));
+  check("a doctor without hours has no schedule", listedSchedule(ids.doctorId) === null);
+  const oneDoctor = await expectStatus("one doctor's details", "GET", `/api/patient/doctors/${ids.otherDoctorId}`, { auth: patientAuth }, 200);
+  check("one doctor also carries the schedule", oneDoctor?.data?.schedule?.endMinutes === 1140);
+
+  const bookHours = (name, date, time, expected) => expectStatus(name, "POST", "/api/patient/appointments",
+    { auth: patientAuth, body: { doctor: ids.otherDoctorId, date, time } }, expected);
+  const inHours = await bookHours("a slot within the hours is booked", nextWeekday(1), "04:30 PM", 201);
+  const lastSlot = await bookHours("the last slot before closing is booked", nextWeekday(1), "06:30 PM", 201);
+  const tooEarly = await bookHours("a time before opening is refused", nextWeekday(1), "09:00 AM", 400);
+  check("the refusal gives the doctor's hours", tooEarly?.message?.includes("Mon–Sat, 16:00–19:00"), tooEarly?.message);
+  await bookHours("a slot ending after closing is refused", nextWeekday(1), "06:45 PM", 400);
+  await bookHours("a day off is refused", nextWeekday(7), "04:30 PM", 400);
+  await bookHours("a time that cannot be read is refused", nextWeekday(1), "soon", 400);
+  for (const booking of [inHours, lastSlot]) {
+    await expectStatus("clean up the hours bookings", "DELETE", `/api/patient/appointments/${booking.data._id}`, { auth: patientAuth }, 200);
+  }
 
   console.log("\n--- cancelling ---");
   await expectStatus("patient cancels their own pending request", "DELETE", `/api/patient/appointments/${booked.data._id}`, { auth: patientAuth }, 200);

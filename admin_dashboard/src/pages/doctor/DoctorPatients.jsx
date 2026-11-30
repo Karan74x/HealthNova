@@ -6,13 +6,14 @@ import Modal from "../../components/Modal";
 import LoadingState from "../../components/LoadingState";
 import ErrorState from "../../components/ErrorState";
 import Badge from "../../components/Badge";
+import RiskBadge from "../../components/RiskBadge";
 import { useResource } from "../../hooks/useResource";
 import { getPatient, listAppointments } from "../../api/doctorApi";
 import {
-  RISK_VARIANT,
   STATUS_VARIANT,
   formatDate,
   formatDateTime,
+  formatTime,
   personName,
 } from "../../utils/format";
 
@@ -76,7 +77,7 @@ function PatientDetails({ patientId, onClose }) {
               <li key={appointment._id} className="history-item">
                 <div>
                   <div className="table-primary">
-                    {formatDate(appointment.date)} · {appointment.time}
+                    {formatDate(appointment.date)} · {formatTime(appointment.time)}
                   </div>
                   <div className="table-muted">{appointment.reason || "No reason given"}</div>
                 </div>
@@ -95,11 +96,9 @@ function PatientDetails({ patientId, onClose }) {
                     <div className="table-muted">{formatDateTime(prediction.createdAt)}</div>
                   </div>
                   <div className="history-meta">
-                    <Badge variant={RISK_VARIANT[prediction.riskLevel] || "neutral"}>
-                      {prediction.riskLevel || "—"} risk
-                    </Badge>
+                    <RiskBadge level={prediction.riskLevel} suffix=" risk" />
                     {prediction.confidence !== undefined && (
-                      <span className="table-muted">{prediction.confidence}%</span>
+                      <span className="table-muted">{prediction.confidence}/100</span>
                     )}
                   </div>
                 </li>
@@ -157,7 +156,7 @@ export default function DoctorPatients() {
       label: "Latest appointment",
       render: (row) => (
         <div>
-          <div>{formatDate(row.last.date)}</div>
+          <div className="time">{formatDate(row.last.date)}</div>
           <Badge variant={STATUS_VARIANT[row.last.status]}>{row.last.status}</Badge>
         </div>
       ),
@@ -177,7 +176,7 @@ export default function DoctorPatients() {
     <>
       <div className="page-header">
         <h2>Patients</h2>
-        <p className="page-subtitle">Everyone who has booked an appointment with you, with their visit history.</p>
+        <p className="page-subtitle">Everyone who has booked an appointment with you, with their visit history</p>
       </div>
 
       <PageToolbar search={search} onSearch={setSearch} placeholder="Search name, phone or email" />

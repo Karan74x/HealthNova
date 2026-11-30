@@ -48,159 +48,133 @@ class _LoginScreenState extends State<LoginScreen> {
   InputDecoration _decoration(String label, IconData icon, {Widget? suffix}) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white),
-      prefixIcon: Icon(icon, color: Colors.white),
+      prefixIcon: Icon(icon, size: 20),
       suffixIcon: suffix,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.white),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.white),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Colors.white, width: 2),
-      ),
-      errorStyle: TextStyle(color: Colors.red[900]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[200],
-      appBar: AppBar(
-        title: const Text(
-          "Login",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        backgroundColor: Colors.blue,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-            key: _formkey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.local_hospital, size: 64, color: Colors.white),
-                const SizedBox(height: 8),
-                const Text(
-                  "Welcome to HealthNova",
-                  style: TextStyle(fontSize: 26, color: Colors.white),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: emailcontroller,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Please enter email";
-                    }
-
-                    if (!RegExp(
-                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$',
-                    ).hasMatch(value.trim())) {
-                      return "Enter a valid email";
-                    }
-
-                    return null;
-                  },
-                  decoration: _decoration("Email", Icons.email),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                ),
-
-                const SizedBox(height: 20),
-
-                // Only "is it filled in" is checked here. The strength rules
-                // belong to sign-up; the backend decides whether it is right.
-                TextFormField(
-                  controller: passwordcontroller,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter password";
-                    }
-                    return null;
-                  },
-                  decoration: _decoration(
-                    "Password",
-                    Icons.lock,
-                    suffix: IconButton(
-                      icon: Icon(
-                        _hidePassword ? Icons.visibility : Icons.visibility_off,
-                        color: Colors.white,
-                      ),
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Form(
+                key: _formkey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: BrandWordmark(),
                     ),
-                  ),
-                  obscureText: _hidePassword,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _loading ? null : _login(),
-                  autofillHints: const [AutofillHints.password],
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue, // Button background color
-                    foregroundColor: Colors.white, // Text/Icon color
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 15,
+                    const SizedBox(height: 48),
+                    const Text('Sign in', style: AppText.pageTitle),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'See your appointments, book a doctor and check your health risk',
+                      style: AppText.secondary,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12), // Rounded corners
+                    const SizedBox(height: 32),
+                    TextFormField(
+                      controller: emailcontroller,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return "Please enter email";
+                        }
+
+                        if (!RegExp(
+                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$',
+                        ).hasMatch(value.trim())) {
+                          return "Enter a valid email";
+                        }
+
+                        return null;
+                      },
+                      decoration: _decoration("Email", Icons.mail_outline),
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
                     ),
-                  ),
-                  onPressed: _loading ? null : _login,
-                  child: _loading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+
+                    const SizedBox(height: 16),
+
+                    // Only "is it filled in" is checked here. The strength rules
+                    // belong to sign-up; the backend decides whether it is right.
+                    TextFormField(
+                      controller: passwordcontroller,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter password";
+                        }
+                        return null;
+                      },
+                      decoration: _decoration(
+                        "Password",
+                        Icons.lock_outline,
+                        suffix: IconButton(
+                          tooltip: _hidePassword ? 'Show password' : 'Hide password',
+                          icon: Icon(
+                            _hidePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            size: 20,
                           ),
-                        )
-                      : const Text("Login"),
-                ),
-                const SizedBox(height: 16),
-                Text.rich(
-                  TextSpan(
-                    children: <TextSpan>[
-                      const TextSpan(text: "New to HealthNova? "),
-                      TextSpan(
-                        recognizer: TapGestureRecognizer()
-                          ..onTap = () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SingupScreen(),
-                              ),
-                            );
-                          },
-                        text: "Create an account",
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Colors.white,
+                          onPressed: () =>
+                              setState(() => _hidePassword = !_hidePassword),
                         ),
                       ),
-                    ],
-                  ),
+                      obscureText: _hidePassword,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _loading ? null : _login(),
+                      autofillHints: const [AutofillHints.password],
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: _loading ? null : _login,
+                      child: _loading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text("Login"),
+                    ),
+                    const SizedBox(height: 24),
+                    Text.rich(
+                      textAlign: TextAlign.center,
+                      TextSpan(
+                        style: AppText.secondary,
+                        children: <TextSpan>[
+                          const TextSpan(text: "New to HealthNova? "),
+                          TextSpan(
+                            recognizer: TapGestureRecognizer()
+                              ..onTap = () {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SingupScreen(),
+                                  ),
+                                );
+                              },
+                            text: "Create an account",
+                            style: const TextStyle(
+                              color: AppColors.accent,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

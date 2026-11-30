@@ -5,10 +5,10 @@ import DataTable from "../../components/DataTable";
 import Modal from "../../components/Modal";
 import LoadingState from "../../components/LoadingState";
 import ErrorState from "../../components/ErrorState";
-import Badge from "../../components/Badge";
+import RiskBadge from "../../components/RiskBadge";
 import { useResource } from "../../hooks/useResource";
 import { listPredictions } from "../../api/adminApi";
-import { formatDateTime, personName, RISK_VARIANT } from "../../utils/format";
+import { formatDateTime, personName } from "../../utils/format";
 
 const DISEASES = ["Diabetes", "Heart Disease", "Liver Disease", "Kidney Disease", "Stroke", "Hypertension"];
 
@@ -24,7 +24,7 @@ function PredictionDetails({ prediction, onClose }) {
   return (
     <Modal title={`${prediction.disease} prediction`} onClose={onClose} width={560}>
       <div className="prediction-summary">
-        <Badge variant={RISK_VARIANT[prediction.riskLevel] || "neutral"}>{prediction.riskLevel || "—"} risk</Badge>
+        <RiskBadge level={prediction.riskLevel} suffix=" risk" />
         <span className="table-primary">{prediction.result}</span>
       </div>
       <dl className="profile-list detail-list">
@@ -33,8 +33,8 @@ function PredictionDetails({ prediction, onClose }) {
           <dd>{personName(prediction.patient)}</dd>
         </div>
         <div className="profile-row">
-          <dt>Probability</dt>
-          <dd>{prediction.confidence !== undefined ? `${prediction.confidence}%` : "—"}</dd>
+          <dt>Risk score</dt>
+          <dd>{prediction.confidence !== undefined ? `${prediction.confidence}/100` : "—"}</dd>
         </div>
         <div className="profile-row">
           <dt>Run at</dt>
@@ -102,15 +102,17 @@ export default function AdminPredictions() {
       key: "risk",
       label: "Risk",
       render: (prediction) => (
-        <Badge variant={RISK_VARIANT[prediction.riskLevel] || "neutral"}>{prediction.riskLevel || "—"}</Badge>
+        <RiskBadge level={prediction.riskLevel} />
       ),
     },
     {
       key: "confidence",
-      label: "Probability",
-      render: (prediction) => (prediction.confidence !== undefined ? `${prediction.confidence}%` : "—"),
+      label: "Risk score",
+      render: (prediction) => (
+        <span className="num">{prediction.confidence !== undefined ? `${prediction.confidence}/100` : "—"}</span>
+      ),
     },
-    { key: "createdAt", label: "Date", render: (prediction) => formatDateTime(prediction.createdAt) },
+    { key: "createdAt", label: "Date", render: (prediction) => <span className="time">{formatDateTime(prediction.createdAt)}</span> },
     {
       key: "actions",
       label: "Details",

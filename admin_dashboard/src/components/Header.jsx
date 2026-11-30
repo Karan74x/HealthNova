@@ -19,7 +19,7 @@ export default function Header({ title, user, onOpenSidebar }) {
         <span className="app-header-email" title={user.email}>
           {user.name || user.email}
         </span>
-        <Badge variant="info">{user.role}</Badge>
+        <Badge variant="neutral">{user.role}</Badge>
       </div>
     </header>
   );

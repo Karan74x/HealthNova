@@ -3,6 +3,7 @@
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
 }
 
 .data-table {
@@ -12,12 +13,11 @@
 }
 
 .data-table th {
-  padding: var(--space-sm) var(--space-md);
+  height: 40px;
+  padding: 0 var(--space-md);
   text-align: left;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--font-size-13);
+  font-weight: 500;
   color: var(--text-secondary);
   background: var(--surface-muted);
   border-bottom: 1px solid var(--border-color);
@@ -25,7 +25,7 @@
 }
 
 .data-table td {
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-12) var(--space-md);
   border-bottom: 1px solid var(--border-color);
   vertical-align: middle;
 }
@@ -34,32 +34,37 @@
   border-bottom: none;
 }
 
+.data-table tbody tr {
+  transition: background-color var(--transition);
+}
+
 .data-table tbody tr:hover {
-  background: var(--primary-surface);
+  background: #faf8f4;
 }
 
 .table-empty {
   padding: var(--space-xl);
   text-align: center;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
   background: var(--surface-color);
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-panel);
 }
 
 .table-primary {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .table-muted {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--font-size-xs);
 }
 
 .table-actions {
   display: flex;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   flex-wrap: wrap;
 }
 
@@ -68,6 +73,8 @@
   .table-wrap {
     border: none;
     background: none;
+    box-shadow: none;
+    overflow: visible;
   }
 
   .data-table thead {
@@ -83,11 +90,17 @@
   }
 
   .data-table tr {
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--space-12);
+    padding: var(--space-xs) 0;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
+  }
+
+  .data-table tbody tr:hover {
+    background: var(--surface-color);
   }
 
   .data-table td {
@@ -95,17 +108,17 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: none;
     text-align: right;
   }
 
   .data-table td::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: 400;
+    color: var(--text-muted);
     text-align: left;
   }
 

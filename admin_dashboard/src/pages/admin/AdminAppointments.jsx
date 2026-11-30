@@ -15,6 +15,7 @@ import {
   STATUS_VARIANT,
   doctorName,
   formatDate,
+  formatTime,
   personName,
 } from "../../utils/format";
 
@@ -92,8 +93,8 @@ export default function AdminAppointments() {
       label: "Date & time",
       render: (appointment) => (
         <div>
-          <div>{formatDate(appointment.date)}</div>
-          <div className="table-muted">{appointment.time}</div>
+          <div className="time">{formatDate(appointment.date)}</div>
+          <div className="table-muted time">{formatTime(appointment.time)}</div>
         </div>
       ),
     },
@@ -159,7 +160,7 @@ export default function AdminAppointments() {
     <>
       <div className="page-header">
         <h2>Appointments</h2>
-        <p className="page-subtitle">Every appointment booked through the patient app, across all doctors.</p>
+        <p className="page-subtitle">Every appointment booked through the patient app, across all doctors</p>
       </div>
 
       <PageToolbar

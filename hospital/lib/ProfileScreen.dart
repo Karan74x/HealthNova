@@ -82,6 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastDate: now,
       helpText: 'Date of birth',
     );
+    if (!mounted) return;
     if (picked != null) setState(() => _dob = picked);
   }
 
@@ -120,7 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red[700]),
+            style: TextButton.styleFrom(foregroundColor: AppColors.negative),
             child: const Text('Log out'),
           ),
         ],
@@ -139,10 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   InputDecoration _decoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+      prefixIcon: Icon(icon, size: 20),
     );
   }
 
@@ -162,55 +160,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (error != null) return ErrorView(message: error, onRetry: _load);
 
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
       children: [
-        Card(
-          elevation: 7,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                InitialsAvatar(initials: _initials, radius: 30),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        nameController.text.isNotEmpty
-                            ? nameController.text
-                            : 'Your profile',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(_email, style: const TextStyle(color: Colors.grey)),
-                    ],
+        Row(
+          children: [
+            InitialsAvatar(initials: _initials, radius: 28),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nameController.text.isNotEmpty
+                        ? nameController.text
+                        : 'Your profile',
+                    style: AppText.pageTitle.copyWith(fontSize: 20),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(_email, style: AppText.secondary),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
         Form(
           key: _formKey,
           child: Column(
             children: [
               TextFormField(
                 controller: nameController,
-                decoration: _decoration('Full name', Icons.person),
+                decoration: _decoration('Full name', Icons.person_outline),
                 textCapitalization: TextCapitalization.words,
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Please enter your name'
                     : null,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: phoneController,
-                decoration: _decoration('Phone number', Icons.phone),
+                decoration: _decoration('Phone number', Icons.phone_outlined),
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
                 validator: (value) =>
@@ -237,38 +226,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               InkWell(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(10),
                 onTap: _pickDob,
                 child: InputDecorator(
-                  decoration: _decoration('Date of birth', Icons.cake),
+                  decoration: _decoration('Date of birth', Icons.cake_outlined),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(_dob == null ? 'Not set' : formatDate(_dob)),
+                        child: Text(
+                          _dob == null ? 'Not set' : formatDate(_dob),
+                          style: AppText.body.copyWith(
+                            fontSize: 15,
+                            fontFeatures: tabularFigures,
+                            color: _dob == null ? AppColors.inkMuted : AppColors.ink,
+                          ),
+                        ),
                       ),
                       if (_dob != null)
                         GestureDetector(
                           onTap: () => setState(() => _dob = null),
-                          child: const Icon(Icons.close, size: 18),
+                          child: const Icon(
+                            Icons.close,
+                            size: 18,
+                            color: AppColors.inkMuted,
+                          ),
                         ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                   onPressed: _saving ? null : _save,
                   child: _saving
                       ? const SizedBox(
@@ -285,23 +277,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.red[700],
-            side: BorderSide(color: Colors.red[300]!),
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
+          style: OutlinedButton.styleFrom(foregroundColor: AppColors.negative),
           onPressed: _logout,
-          icon: const Icon(Icons.logout),
+          icon: const Icon(Icons.logout, size: 18),
           label: const Text('Log out'),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Text(
           'Connected to ${ApiConfig.baseUrl}',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+          style: AppText.meta,
         ),
       ],
     );
@@ -310,13 +297,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[100],
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('My Profile'),
-        centerTitle: true,
-        backgroundColor: Colors.blue,
-        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 24),
+        title: const Text('My profile'),
       ),
       body: _body(),
     );

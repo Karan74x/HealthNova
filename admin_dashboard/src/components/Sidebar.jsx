@@ -30,8 +30,8 @@ export default function Sidebar({ role, isOpen, onClose, onLogout }) {
             src="/logo-icon.png"
             alt=""
             className="sidebar-logo"
-            width="38"
-            height="38"
+            width="32"
+            height="32"
           />
           <span className="sidebar-brand-text">
             <strong>HealthNova</strong>
@@ -82,7 +82,7 @@ export default function Sidebar({ role, isOpen, onClose, onLogout }) {
 
         <button type="button" className="sidebar-logout" onClick={onLogout}>
           <LogOut size={18} aria-hidden="true" />
-          Logout
+          Log out
         </button>
       </aside>
     </>

@@ -5,19 +5,17 @@ import StatCard from "../components/StatCard";
 import DataTable from "../components/DataTable";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
-import Badge from "../components/Badge";
+import RiskBadge from "../components/RiskBadge";
 import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
-import { useAuth } from "../hooks/useAuth";
 import { getStats, listAppointments, listPredictions, setAppointmentStatus } from "../api/adminApi";
 import { getErrorMessage } from "../api/axiosInstance";
-import { RISK_VARIANT, doctorName, formatDate, formatDateTime, personName } from "../utils/format";
+import { doctorName, formatDate, formatDateTime, formatTime, formatToday, personName } from "../utils/format";
 import "./Dashboard.css";
 
 const RECENT_LIMIT = 5;
 
 export default function AdminDashboard() {
-  const { user } = useAuth();
   const notify = useToast();
   const [busyId, setBusyId] = useState(null);
 
@@ -40,10 +38,10 @@ export default function AdminDashboard() {
 
   const figures = stats.data || {};
   const cards = [
-    { label: "Total Patients", icon: Users, value: figures.patients, to: "/admin/patients" },
-    { label: "Total Doctors", icon: Stethoscope, value: figures.doctors, to: "/admin/doctors" },
-    { label: "Total Appointments", icon: CalendarCheck, value: figures.appointments, to: "/admin/appointments" },
-    { label: "Total Predictions", icon: Activity, value: figures.predictions, to: "/admin/predictions" },
+    { label: "Total patients", icon: Users, value: figures.patients, to: "/admin/patients" },
+    { label: "Total doctors", icon: Stethoscope, value: figures.doctors, to: "/admin/doctors" },
+    { label: "Total appointments", icon: CalendarCheck, value: figures.appointments, to: "/admin/appointments" },
+    { label: "Total predictions", icon: Activity, value: figures.predictions, to: "/admin/predictions" },
   ];
 
   const pendingColumns = [
@@ -54,8 +52,8 @@ export default function AdminDashboard() {
       label: "Requested for",
       render: (row) => (
         <div>
-          <div>{formatDate(row.date)}</div>
-          <div className="table-muted">{row.time}</div>
+          <div className="time">{formatDate(row.date)}</div>
+          <div className="table-muted time">{formatTime(row.time)}</div>
         </div>
       ),
     },
@@ -91,16 +89,16 @@ export default function AdminDashboard() {
     {
       key: "risk",
       label: "Risk",
-      render: (row) => <Badge variant={RISK_VARIANT[row.riskLevel] || "neutral"}>{row.riskLevel || "—"}</Badge>,
+      render: (row) => <RiskBadge level={row.riskLevel} />,
     },
-    { key: "createdAt", label: "When", render: (row) => formatDateTime(row.createdAt) },
+    { key: "createdAt", label: "When", render: (row) => <span className="time">{formatDateTime(row.createdAt)}</span> },
   ];
 
   return (
     <>
       <div className="page-header">
-        <h2>Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""}</h2>
-        <p className="page-subtitle">An overview of HealthNova today.</p>
+        <h2>{formatToday()}</h2>
+        <p className="page-subtitle">Booking requests waiting for approval and the latest risk checks from the app</p>
       </div>
 
       {stats.status === "error" ? (
@@ -115,7 +113,10 @@ export default function AdminDashboard() {
 
       <section className="dashboard-section">
         <div className="dashboard-section-head">
-          <h3>Awaiting approval</h3>
+          <h3>
+            Awaiting approval
+            {pending.status === "ready" && <span className="dashboard-count">{pending.data.length}</span>}
+          </h3>
           <Link to="/admin/appointments" className="dashboard-section-link">
             All appointments <ArrowRight size={16} />
           </Link>
@@ -131,7 +132,7 @@ export default function AdminDashboard() {
             />
             {pending.data.length > RECENT_LIMIT && (
               <p className="dashboard-more">
-                Showing {RECENT_LIMIT} of {pending.data.length} pending requests.
+                Showing {RECENT_LIMIT} of {pending.data.length} pending requests
               </p>
             )}
           </>

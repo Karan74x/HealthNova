@@ -26,4 +26,8 @@ example treating a zero glucose reading as "not measured") happens in code, in
   are deliberately excluded: they define hypertension, so including them would
   make the model trivially "accurate" and useless as a risk estimate.
 - **Stroke** uses clinical inputs only. The dataset's marital status, work type
-  and residence columns are left out of the form.
+  and residence columns are left out of the form. A "BMI is missing" flag would
+  raise the cross-validation score, because patients with a blank BMI have a
+  22.7% stroke rate against 4.1% for the rest of the training data. That reflects
+  how the data was recorded, and BMI is optional on the form, so the flag is
+  deliberately not used: leaving a field blank must not raise someone's risk.

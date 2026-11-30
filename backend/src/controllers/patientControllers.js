@@ -5,6 +5,7 @@ const doctorModel = require("../models/doctorModel.js");
 const appointmentModel = require("../models/appointmentModel.js");
 const predictionModel = require("../models/predictionModel.js");
 const predictionService = require("../services/predictionService.js");
+const { parseAvailability, fitsSchedule } = require("../services/doctorSchedule.js");
 
 const { DISEASE_KEYS } = predictionModel;
 
@@ -12,6 +13,9 @@ const USER_FIELDS = "name email phone gender dob role createdAt";
 const DOCTOR_PUBLIC_FIELDS = "specialization qualification experience hospital fee availability";
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
+
+// The hours in a form the apps can use, or null when the text cannot be read
+const withSchedule = (doctor) => ({ ...doctor, schedule: parseAvailability(doctor.availability) });
 
 // Search text is matched literally: characters such as "(" or "*" must not be
 // interpreted as a regular expression.
@@ -41,9 +45,10 @@ const listDoctors = async (req, res) => {
       .find(filter)
       .select(DOCTOR_PUBLIC_FIELDS + " user")
       .populate("user", "name email")
-      .sort({ specialization: 1 });
+      .sort({ specialization: 1 })
+      .lean();
 
-    res.status(200).json({ message: "Doctors loaded", data: doctors });
+    res.status(200).json({ message: "Doctors loaded", data: doctors.map(withSchedule) });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
@@ -59,13 +64,14 @@ const getDoctor = async (req, res) => {
     const doctor = await doctorModel
       .findById(req.params.id)
       .select(DOCTOR_PUBLIC_FIELDS + " user")
-      .populate("user", "name email");
+      .populate("user", "name email")
+      .lean();
 
     if (!doctor) {
       return res.status(404).json({ message: "Doctor not found" });
     }
 
-    res.status(200).json({ message: "Doctor loaded", data: doctor });
+    res.status(200).json({ message: "Doctor loaded", data: withSchedule(doctor) });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
@@ -86,8 +92,8 @@ const bookAppointment = async (req, res) => {
       return res.status(404).json({ message: "Doctor not found" });
     }
 
-    const exists = await doctorModel.exists({ _id: doctor });
-    if (!exists) {
+    const chosen = await doctorModel.findById(doctor).select("availability");
+    if (!chosen) {
       return res.status(404).json({ message: "Doctor not found" });
     }
 
@@ -103,6 +109,13 @@ const bookAppointment = async (req, res) => {
     // Allow a day of slack for timezones; anything earlier is in the past
     if (when.getTime() < Date.now() - 24 * 60 * 60 * 1000) {
       return res.status(400).json({ message: "Appointment date cannot be in the past" });
+    }
+
+    const schedule = parseAvailability(chosen.availability);
+    if (schedule && !fitsSchedule(schedule, when, time)) {
+      return res.status(400).json({
+        message: `This doctor is available ${chosen.availability}. Please choose a day and time within those hours.`,
+      });
     }
 
     // The patient is taken from the token, so a patient cannot book on behalf
